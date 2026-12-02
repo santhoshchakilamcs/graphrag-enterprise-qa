@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Ask the graph · GraphRAG Enterprise QA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Ask the graph</h1>
+  <p>Type a business question about Northwind's customers, orders, products, suppliers, employees or shippers. The real system answers it live by traversing the knowledge graph, then shows its evidence and the part of the graph it walked.</p>
+</div>
+
+<section class="card">
+  <form class="ask-bar" id="ask-form" autocomplete="off">
+    <input id="q" name="q" type="text" maxlength="500" value="{{ initial_question }}"
+           placeholder="Which supplier provides the most products in the Beverages category?" aria-label="Business question">
+    <button class="btn btn-primary" id="ask-btn" type="submit">Ask</button>
+  </form>
+  <details class="examples" open>
+    <summary>Example questions (the 20 benchmark questions)</summary>
+    <div class="chips">
+      {% for item in questions %}
+      <button type="button" class="chip" data-q="{{ item.question }}">{{ item.question }}</button>
+      {% endfor %}
+    </div>
+  </details>
+</section>
+
+<div class="result" id="result" aria-live="polite">
+  <section class="card">
+    <div class="answer-head">
+      <div>
+        <div class="answer-label">Answer</div>
+        <p class="answer-text" id="answer"></p>
+      </div>
+      <a class="btn btn-ghost" id="share" href="#">Copy link</a>
+    </div>
+    <div class="meta" id="meta"></div>
+    <ul class="evidence" id="evidence"></ul>
+  </section>
+
+  <section class="card graph-card">
+    <div class="graph-head">
+      <h3>How the answer was found</h3>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="graph"></div>
+    <p class="graph-note" id="graph-note"></p>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', path='graph.js') }}"></script>
+<script src="{{ url_for('static', path='ask.js') }}"></script>
+{% endblock %}

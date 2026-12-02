@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Benchmark · GraphRAG Enterprise QA{% endblock %}
+{% macro cell(answer, correct) -%}
+<div class="cell-ans"><span class="mark {{ 'ok' if correct else 'no' }}" aria-label="{{ 'correct' if correct else 'wrong' }}">{{ '✓' if correct else '✗' }}</span><span class="txt">{{ answer|truncate(70, True, '…') }}</span></div>
+{%- endmacro %}
+{% block content %}
+<div class="page-head">
+  <h1>Benchmark: 20 business questions</h1>
+  <p>Every system answers the same 20 questions over the same Northwind data. Ground truth is computed from the CSVs with pandas at run time. These numbers come from <code>results.json</code>, written by <code>run_eval.py --llm --embedding</code>.</p>
+</div>
+
+{% if not results %}
+<section class="card"><p>No <code>results.json</code> found. Run <code>python run_eval.py</code> to produce it.</p></section>
+{% else %}
+<section class="card">
+  <h2>Accuracy</h2>
+  <div class="bars">
+    <div class="bar-row"><span>GraphRAG (rule-based)</span><div class="bar-track"><div class="bar-fill" style="width:{{ results.graphrag_accuracy * 100 }}%"></div></div><strong>{{ results.graphrag_correct }}/{{ results.n_questions }}</strong></div>
+    {% if results.llm_correct is defined %}<div class="bar-row"><span>GraphRAG (LLM mode)</span><div class="bar-track"><div class="bar-fill alt" style="width:{{ results.llm_accuracy * 100 }}%"></div></div><strong>{{ results.llm_correct }}/{{ results.n_questions }}</strong></div>{% endif %}
+    <div class="bar-row"><span>Baseline: TF-IDF</span><div class="bar-track"><div class="bar-fill base" style="width:{{ results.baseline_accuracy * 100 }}%"></div></div><strong>{{ results.baseline_correct }}/{{ results.n_questions }}</strong></div>
+    {% if results.embedding_baseline_correct is defined %}<div class="bar-row"><span>Baseline: embedding RAG</span><div class="bar-track"><div class="bar-fill base" style="width:{{ results.embedding_baseline_accuracy * 100 }}%"></div></div><strong>{{ results.embedding_baseline_correct }}/{{ results.n_questions }}</strong></div>{% endif %}
+  </div>
+  {% if results.llm_routing is defined %}
+  <p style="margin-top:12px">LLM mode uses <code>{{ results.llm_model }}</code> to route each question. It parsed {{ results.llm_routing.parsed_by_llm }} questions itself and fell back to the rule-based parser on {{ results.llm_routing.fallback_to_rules }}. Embedding baseline: <code>{{ results.embedding_model }}</code>.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Every question</h2>
+  <p>Click a question to run it live and see the subgraph behind the answer.</p>
+  <div class="table-wrap">
+    <table class="bench">
+      <thead>
+        <tr><th>#</th><th>Question</th><th>Ground truth</th><th>GraphRAG</th>{% if results.llm_correct is defined %}<th>LLM mode</th>{% endif %}<th>TF-IDF</th>{% if results.embedding_baseline_correct is defined %}<th>Embedding</th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for r in results.results %}
+        <tr class="q-row">
+          <td>{{ r.id }}</td>
+          <td><a href="/ask?q={{ r.question|urlencode }}">{{ r.question }}</a></td>
+          <td>{{ r.ground_truth|truncate(70, True, '…') }}</td>
+          <td>{{ cell(r.graphrag_answer, r.graphrag_correct) }}</td>
+          {% if results.llm_correct is defined %}<td>{{ cell(r.llm_answer, r.llm_correct) }}</td>{% endif %}
+          <td>{{ cell(r.baseline_answer, r.baseline_correct) }}</td>
+          {% if results.embedding_baseline_correct is defined %}<td>{{ cell(r.embedding_answer, r.embedding_correct) }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

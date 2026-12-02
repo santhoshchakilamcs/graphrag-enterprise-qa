@@ -125,6 +125,18 @@ print(answer_question('Which employee handled the most orders in 1997?', g, idx)
 "
 ```
 
+## Website
+
+`app/` is a FastAPI website for the rule-based system. Ask a question and see the answer, the evidence and the subgraph it was computed from. You can also browse any entity's neighborhood or compare every system question by question.
+
+```bash
+python3 -m venv app/.venv && source app/.venv/bin/activate
+pip install -r app/requirements.txt
+python -m uvicorn app.main:app --port 8000      # or: docker build -t graphrag-qa . && docker run -p 8000:8000 graphrag-qa
+```
+
+Pages: `/` overview, `/ask`, `/explore`, `/benchmark`, `/docs` (API). See [app/README.md](app/README.md).
+
 ## Results
 
 Measured by `python run_eval.py --llm --embedding` on 20 questions.
