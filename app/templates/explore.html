@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Explore the graph · GraphRAG Enterprise QA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Explore the graph</h1>
+  <p>Search any customer, product, supplier, employee, category or shipper, then follow its relationships. Click a node to move through the graph.</p>
+</div>
+
+<section class="card">
+  <div class="search">
+    <input id="search" type="search" maxlength="100" placeholder="Search: Chai, Alfreds Futterkiste, Exotic Liquids, Seafood…" aria-label="Search entities" autocomplete="off">
+    <div class="search-results" id="search-results" role="listbox"></div>
+  </div>
+</section>
+
+<div id="entity" data-initial="{{ initial_id or 'Category:1' }}">
+  <section class="card">
+    <div class="entity-title">
+      <span class="pill" id="e-type"></span>
+      <h2 id="e-name">Loading…</h2>
+    </div>
+    <div class="attrs" id="e-attrs"></div>
+  </section>
+
+  <section class="card graph-card">
+    <div class="graph-head">
+      <h3>Neighborhood</h3>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="graph"></div>
+  </section>
+
+  <section class="card">
+    <h3>Relationships</h3>
+    <div id="relations"></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', path='graph.js') }}"></script>
+<script src="{{ url_for('static', path='explore.js') }}"></script>
+{% endblock %}

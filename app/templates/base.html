@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}GraphRAG Enterprise QA{% endblock %}</title>
+<meta name="description" content="Answer business questions by walking a knowledge graph built from ERP-style sales data. 20/20 on the benchmark vs 5/20 for retrieval baselines.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='12' r='3' fill='%232563eb'/%3E%3Ccircle cx='19' cy='5' r='3' fill='%23059669'/%3E%3Ccircle cx='19' cy='19' r='3' fill='%23d97706'/%3E%3Cpath d='M7.5 11 16.5 6M7.5 13l9 5' stroke='%2394a3b8' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3" fill="#60a5fa"/><circle cx="19" cy="5" r="3" fill="#34d399"/><circle cx="19" cy="19" r="3" fill="#fbbf24"/><path d="M7.5 11 16.5 6M7.5 13l9 5" stroke="#94a3b8" stroke-width="1.6"/></svg>
+      <span class="brand-text">GraphRAG QA</span>
+    </a>
+    <div class="nav-links">
+      <a href="/ask" class="{{ 'active' if active == 'ask' }}">Ask</a>
+      <a href="/explore" class="{{ 'active' if active == 'explore' }}">Explore</a>
+      <a href="/benchmark" class="{{ 'active' if active == 'benchmark' }}">Benchmark</a>
+      <a href="/docs">API</a>
+    </div>
+    <a class="nav-gh" href="{{ github_url }}">GitHub &#8599;</a>
+  </div>
+</nav>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="site">
+  <div class="wrap">
+    <span>A project by Santhosh Chakilam. Data: Northwind Traders sample data.</span>
+    <span>{{ "{:,}".format(stats.total_nodes) }} nodes &middot; {{ "{:,}".format(stats.total_edges) }} edges &middot; rule-based mode &middot; <a href="/api/health">health</a></span>
+  </div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

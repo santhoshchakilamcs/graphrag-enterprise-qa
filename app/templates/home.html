@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}GraphRAG Enterprise QA: when retrieval undercounts, walk the graph{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>When retrieval undercounts, walk the graph.</h1>
+  <p>Ask a business question over ERP-style sales data. The answer is computed by traversing a knowledge graph of customers, orders, products and suppliers, and every answer shows the path it came from. On 20 business questions, the graph gets 20 right. The best retrieval baseline gets 5.</p>
+  <div class="btns">
+    <a class="btn btn-primary" href="/ask">Ask a question &rarr;</a>
+    <a class="btn btn-ghost" href="/explore">Explore the graph</a>
+    <a class="btn btn-ghost" href="/benchmark">See the benchmark</a>
+  </div>
+  <div class="stats">
+    {% if results %}
+    <div class="stat hero-stat"><div class="num">{{ results.graphrag_correct }}/{{ results.n_questions }}</div><div class="lbl">GraphRAG correct</div></div>
+    <div class="stat"><div class="num">{{ results.baseline_correct }}/{{ results.n_questions }}</div><div class="lbl">Best retrieval baseline (TF-IDF)</div></div>
+    {% endif %}
+    <div class="stat"><div class="num">{{ "{:,}".format(stats.total_nodes) }}</div><div class="lbl">Graph nodes</div></div>
+    <div class="stat"><div class="num">{{ "{:,}".format(stats.total_edges) }}</div><div class="lbl">Graph edges</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>The problem</h2>
+  <p>Text retrieval answers from a sample. Ask it for a total, a count or a ranking over a whole dataset, and it can only see the chunks it retrieved, so it undercounts.</p>
+  <p><strong>&ldquo;What is the total revenue from the Beverages category?&rdquo;</strong></p>
+  <div class="compare">
+    <div class="truth"><div class="k">Graph traversal (ground truth)</div><div class="v">$267,868.18</div></div>
+    <div><div class="k">TF-IDF retrieval</div><div class="v">$14,499.39</div></div>
+    <div><div class="k">Embedding retrieval</div><div class="v">$19,896.19</div></div>
+  </div>
+  <p style="margin-top:16px">The failure is retrieval <em>scope</em>, not retrieval quality. A stronger retriever doesn't fix it, because the answer is never in any single chunk. It has to be computed over the whole dataset, and a graph does that. <a href="/ask?q=What+is+the+total+revenue+from+the+Beverages+category%3F">Try this question &rarr;</a></p>
+</section>
+
+<section class="card">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><h4>1. Build the graph</h4><p>Eight Northwind sales tables become a NetworkX MultiDiGraph. Money is stored in integer cents, so totals are exact to the cent.</p></div>
+    <div class="step"><h4>2. Parse the question</h4><p>Entity names are matched against the graph and the intent comes from keywords. Anything outside the covered intents returns &ldquo;I don&rsquo;t know&rdquo;, never a guess.</p></div>
+    <div class="step"><h4>3. Walk and aggregate</h4><p>The answer is a 1 to 2 hop traversal plus aggregation, with evidence lines and the subgraph it walked.</p></div>
+    <div class="step"><h4>4. Compare honestly</h4><p>TF-IDF and dense-embedding baselines run over the same data. Ground truth is computed from the CSVs with pandas, never hard-coded.</p></div>
+  </div>
+  <div class="table-wrap" style="margin-top:20px">
+    <table>
+      <tr><th>Node type</th><th>Count</th><th>Relation</th><th>Count</th></tr>
+      {% for i in range([schema.nodes|length, schema.edges|length]|max) %}
+      <tr>
+        {% if i < schema.nodes|length %}{% set n = schema.nodes[i] %}<td><span class="type-dot" style="background:var(--t-{{ n.type|lower }})"></span>{{ n.type }}</td><td class="num">{{ "{:,}".format(n.count) }}</td>{% else %}<td></td><td></td>{% endif %}
+        {% if i < schema.edges|length %}{% set e = schema.edges[i] %}<td><code>{{ e.relation }}</code></td><td class="num">{{ "{:,}".format(e.count) }}</td>{% else %}<td></td><td></td>{% endif %}
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+{% if results %}
+<section class="card">
+  <h2>Results on 20 business questions</h2>
+  <div class="bars">
+    <div class="bar-row"><span>GraphRAG (rule-based)</span><div class="bar-track"><div class="bar-fill" style="width:{{ results.graphrag_accuracy * 100 }}%"></div></div><strong>{{ results.graphrag_correct }}/{{ results.n_questions }}</strong></div>
+    {% if results.llm_correct is defined %}<div class="bar-row"><span>GraphRAG (LLM mode)</span><div class="bar-track"><div class="bar-fill alt" style="width:{{ results.llm_accuracy * 100 }}%"></div></div><strong>{{ results.llm_correct }}/{{ results.n_questions }}</strong></div>{% endif %}
+    <div class="bar-row"><span>Baseline: TF-IDF</span><div class="bar-track"><div class="bar-fill base" style="width:{{ results.baseline_accuracy * 100 }}%"></div></div><strong>{{ results.baseline_correct }}/{{ results.n_questions }}</strong></div>
+    {% if results.embedding_baseline_correct is defined %}<div class="bar-row"><span>Baseline: embedding RAG</span><div class="bar-track"><div class="bar-fill base" style="width:{{ results.embedding_baseline_accuracy * 100 }}%"></div></div><strong>{{ results.embedding_baseline_correct }}/{{ results.n_questions }}</strong></div>{% endif %}
+  </div>
+  <p style="margin-top:12px"><a href="/benchmark">See every question and answer &rarr;</a></p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Honest limits</h2>
+  <ul class="limits">
+    <li><strong>In-memory NetworkX only.</strong> No Neo4j, no persistent store. The graph is rebuilt from CSVs at startup. That fits this dataset; it would not fit a production ERP.</li>
+    <li><strong>Closed question set.</strong> The parser covers specific intents. 20/20 shows the traversal is correct for these question shapes, not that it understands arbitrary questions.</li>
+    <li><strong>Small sample data.</strong> 830 orders, 77 products. Nothing here demonstrates production scale or real ERP data quality.</li>
+    <li><strong>Simple baselines by design.</strong> Top-50 TF-IDF and top-50 embeddings. Hybrid retrieval or SQL generation would score higher. The comparison shows the graph's advantage on aggregation, not a ceiling for retrieval.</li>
+    <li><strong>This site runs rule-based mode.</strong> LLM mode (Qwen2.5-0.5B routing, 18/20) runs from the command line only.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Run it yourself</h2>
+<pre><code>git clone {{ github_url }}
+cd graphrag-enterprise-qa
+python3 -m venv app/.venv &amp;&amp; source app/.venv/bin/activate
+pip install -r app/requirements.txt
+python -m uvicorn app.main:app --port 8000</code></pre>
+  <p style="margin-top:12px">Or with Docker: <code>docker build -t graphrag-qa . &amp;&amp; docker run -p 8000:8000 graphrag-qa</code>. The JSON API is documented at <a href="/docs">/docs</a>.</p>
+</section>
+{% endblock %}
