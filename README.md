@@ -1,10 +1,7 @@
 # GraphRAG Enterprise QA
 
-A personal project by Santhosh Chakilam (data scientist). GraphRAG
-question answering over ERP-style business data: build a knowledge
-graph from sales tables, answer business questions by traversing the
-graph, and compare against two retrieval baselines (TF-IDF and dense
-embeddings).
+GraphRAG 
+question answering over ERP-style business data: build a knowledge graph from sales tables, answer business questions by traversing the graph, and compare against two retrieval baselines (TF-IDF and dense embeddings).
 
 Two modes: rule-based by default (no model download — questions are
 parsed with rules, answers are extractive values from the graph), and
