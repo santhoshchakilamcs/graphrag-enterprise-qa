@@ -68,8 +68,8 @@ style: verified numbers only, limits stated plainly.
 | Rule-based (TF-IDF + entity graph) | 20/20 = 100% | 20/20 = 100% |
 | TF-IDF only (no graph rerank) | 6/20 = 30% | 6/20 = 30% |
 | LLM Qwen2.5-0.5B-Instruct | 8/20 = 40% | 4/20 = 20% |
-| LLM Qwen2.5-1.5B-Instruct | _pending_ (downloading) | _pending_ |
-| LLM SmolLM2-1.7B-Instruct | _pending_ (downloading) | _pending_ |
+| LLM Qwen2.5-1.5B-Instruct | 17/20 = 85% | 18/20 = 90% |
+| LLM SmolLM2-1.7B-Instruct | 16/20 = 80% | 19/20 = 95% |
 
 ## Reading the result honestly
 
@@ -95,6 +95,32 @@ style: verified numbers only, limits stated plainly.
   the wrong one. For Nigeria's population it returned 213,401,323,
   a real figure from the article but a different estimate than the
   lead's 242 million.
+- **The 1.5B and 1.7B models are a different class from the 0.5B.**
+  Qwen2.5-1.5B-Instruct scores 17/20 exact, 18/20 citations; it
+  answers with the right entity instead of the country name and
+  cites in the "[n]" format. Its three misses: Nigeria's population
+  (213,401,323, the same wrong-estimate miss as the 0.5B, and the
+  only question where all three models fail) and two answers that
+  are right but formatted with an ISO code - "dinar (DZD)" and
+  "Chilean peso (CLP)" - which the strict exact-match scorer counts
+  as misses even though the citations are right. SmolLM2-1.7B-Instruct
+  scores 16/20 exact, 19/20 citations (the best citation rate of
+  any LLM mode). Its misses are all genuine value errors, not
+  format errors: Brazil's capital answered as "Rio de Janeiro"
+  (the former capital - the model picked the wrong entity from the
+  evidence), Nigeria's population as 167.5 million and Canada's as
+  37.7 million (both older estimates that appear in the articles),
+  and Algeria's currency as just "DZD" (the code, not the name).
+  Both models' one citation failure each came from citing a chunk
+  by name ("[chunk Egypt#2]", "[France#1]") instead of "[n]".
+- **Runtime (CPU, 4 cores, ~8 GB RAM):** the 0.5B eval took ~6.6
+  minutes for 20 questions; the 1.5B eval ~8.4 minutes; the 1.7B
+  eval ~8.4 minutes. Models load in bfloat16; peak RSS was ~1.8 GB
+  (0.5B), ~3.8 GB (1.5B), ~4.2 GB (1.7B). Downloads were the slow
+  part: the cell's network runs ~0.2 MB/s single-stream, so both
+  ~3 GB models were fetched with 8-way parallel range requests
+  (~2 MB/s aggregate) and sha256-verified against the hub blob
+  hashes before loading.
 - **Llama-3.2-1B-Instruct is absent for an access reason, not a
   performance reason.** Its repo is gated and returns HTTP 401
   without an accepted Meta licence, so it could not be downloaded.
