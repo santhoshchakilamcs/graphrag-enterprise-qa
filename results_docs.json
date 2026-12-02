@@ -1,0 +1,410 @@
+{
+  "n_questions": 20,
+  "corpus": {
+    "n_documents": 60,
+    "n_chunks": 7225,
+    "graph_stats": {
+      "total_nodes": 41343,
+      "total_edges": 123870,
+      "nodes": {
+        "Document": 60,
+        "Chunk": 7225,
+        "Entity": 34058
+      },
+      "edges": {
+        "CONTAINS": 7225,
+        "MENTIONS": 116645
+      }
+    }
+  },
+  "rule_correct": 20,
+  "rule_citation_correct": 20,
+  "tfidf_correct": 6,
+  "tfidf_citation_correct": 6,
+  "results": [
+    {
+      "id": "d01",
+      "question": "What is the capital of France?",
+      "intent": "capital_of",
+      "ground_truth": "Paris",
+      "rule_answer": "Paris",
+      "rule_citation": "France#1",
+      "rule_evidence": [
+        "France#1",
+        "France#70",
+        "France#12"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d02",
+      "question": "What is the capital of Japan?",
+      "intent": "capital_of",
+      "ground_truth": "Tokyo",
+      "rule_answer": "Tokyo",
+      "rule_citation": "Japan#0",
+      "rule_evidence": [
+        "Japan#0",
+        "Japan#53",
+        "Japan#38"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "Tokyo",
+      "tfidf_citation": "Japan#0",
+      "tfidf_correct": true,
+      "tfidf_citation_correct": true
+    },
+    {
+      "id": "d03",
+      "question": "What is the capital of Brazil?",
+      "intent": "capital_of",
+      "ground_truth": "Brasília",
+      "rule_answer": "Brasília",
+      "rule_citation": "Brazil#0",
+      "rule_evidence": [
+        "Brazil#0",
+        "Brazil#109",
+        "Brazil#11"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "Brasília",
+      "tfidf_citation": "Brazil#0",
+      "tfidf_correct": true,
+      "tfidf_citation_correct": true
+    },
+    {
+      "id": "d04",
+      "question": "What is the capital of Egypt?",
+      "intent": "capital_of",
+      "ground_truth": "Cairo",
+      "rule_answer": "Cairo",
+      "rule_citation": "Egypt#0",
+      "rule_evidence": [
+        "Egypt#1",
+        "Egypt#2",
+        "Egypt#0"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d05",
+      "question": "What is the capital of Australia?",
+      "intent": "capital_of",
+      "ground_truth": "Canberra",
+      "rule_answer": "Canberra",
+      "rule_citation": "Australia#2",
+      "rule_evidence": [
+        "Australia#2",
+        "Australia#17",
+        "Australia#68"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d06",
+      "question": "What is the largest city in Brazil?",
+      "intent": "largest_city",
+      "ground_truth": "São Paulo",
+      "rule_answer": "São Paulo",
+      "rule_citation": "Brazil#0",
+      "rule_evidence": [
+        "Brazil#0",
+        "Argentina#0",
+        "Peru#0"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d07",
+      "question": "What is the largest city in Nigeria?",
+      "intent": "largest_city",
+      "ground_truth": "Lagos",
+      "rule_answer": "Lagos",
+      "rule_citation": "Nigeria#0",
+      "rule_evidence": [
+        "Nigeria#0",
+        "Nigeria#65",
+        "Nigeria#106"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "Lagos",
+      "tfidf_citation": "Nigeria#0",
+      "tfidf_correct": true,
+      "tfidf_citation_correct": true
+    },
+    {
+      "id": "d08",
+      "question": "What is the largest city in Australia?",
+      "intent": "largest_city",
+      "ground_truth": "Sydney",
+      "rule_answer": "Sydney",
+      "rule_citation": "Australia#2",
+      "rule_evidence": [
+        "Australia#2",
+        "Australia#68",
+        "Bangladesh#0"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d09",
+      "question": "What is the population of Japan?",
+      "intent": "population_of",
+      "ground_truth": "123 million",
+      "rule_answer": "123 million",
+      "rule_citation": "Japan#0",
+      "rule_evidence": [
+        "Japan#0",
+        "Japan#39",
+        "Japan#51"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d10",
+      "question": "What is the population of Nigeria?",
+      "intent": "population_of",
+      "ground_truth": "242 million",
+      "rule_answer": "242 million",
+      "rule_citation": "Nigeria#0",
+      "rule_evidence": [
+        "Nigeria#0",
+        "Nigeria#1",
+        "Nigeria#105"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d11",
+      "question": "What is the population of France?",
+      "intent": "population_of",
+      "ground_truth": "69.1 million",
+      "rule_answer": "69.1 million",
+      "rule_citation": "France#1",
+      "rule_evidence": [
+        "France#1",
+        "France#0",
+        "France#84"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "69,081,996",
+      "tfidf_citation": "France#84",
+      "tfidf_correct": true,
+      "tfidf_citation_correct": true
+    },
+    {
+      "id": "d12",
+      "question": "What is the population of Canada?",
+      "intent": "population_of",
+      "ground_truth": "41 million",
+      "rule_answer": "41 million",
+      "rule_citation": "Canada#0",
+      "rule_evidence": [
+        "Canada#0",
+        "Canada#1",
+        "Canada#80"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d13",
+      "question": "What is the official language of France?",
+      "intent": "language_of",
+      "ground_truth": "French",
+      "rule_answer": "French",
+      "rule_citation": "France#95",
+      "rule_evidence": [
+        "France#19",
+        "France#95",
+        "France#96"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d14",
+      "question": "What is the official language of Nigeria?",
+      "intent": "language_of",
+      "ground_truth": "English",
+      "rule_answer": "English",
+      "rule_citation": "Nigeria#1",
+      "rule_evidence": [
+        "Nigeria#1",
+        "Nigeria#0",
+        "Nigeria#109"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d15",
+      "question": "What is the official language of Turkey?",
+      "intent": "language_of",
+      "ground_truth": "Turkish",
+      "rule_answer": "Turkish",
+      "rule_citation": "Turkey#76",
+      "rule_evidence": [
+        "Turkey#76",
+        "Turkey#5",
+        "Turkey#6"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d16",
+      "question": "What is the currency of Algeria?",
+      "intent": "currency_of",
+      "ground_truth": "dinar",
+      "rule_answer": "dinar",
+      "rule_citation": "Algeria#71",
+      "rule_evidence": [
+        "Algeria#71",
+        "Algeria#74",
+        "Nigeria#73"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "dinar",
+      "tfidf_citation": "Algeria#71",
+      "tfidf_correct": true,
+      "tfidf_citation_correct": true
+    },
+    {
+      "id": "d17",
+      "question": "What is the currency of Indonesia?",
+      "intent": "currency_of",
+      "ground_truth": "rupiah",
+      "rule_answer": "rupiah",
+      "rule_citation": "Indonesia#52",
+      "rule_evidence": [
+        "Indonesia#52",
+        "United States#74",
+        "China#48"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d18",
+      "question": "What is the currency of Chile?",
+      "intent": "currency_of",
+      "ground_truth": "Chilean peso",
+      "rule_answer": "Chilean peso",
+      "rule_citation": "Chile#76",
+      "rule_evidence": [
+        "Chile#76",
+        "United States#74",
+        "China#48"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "Chilean peso",
+      "tfidf_citation": "Chile#76",
+      "tfidf_correct": true,
+      "tfidf_citation_correct": true
+    },
+    {
+      "id": "d19",
+      "question": "What is the total area of Australia?",
+      "intent": "area_of",
+      "ground_truth": "7,688,287 km2",
+      "rule_answer": "7,688,287 km2",
+      "rule_citation": "Australia#0",
+      "rule_evidence": [
+        "Australia#0",
+        "Australia#25",
+        "Australia#68"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    },
+    {
+      "id": "d20",
+      "question": "What is the total area of Nigeria?",
+      "intent": "area_of",
+      "ground_truth": "923,769 square kilometres",
+      "rule_answer": "923,769 square kilometres",
+      "rule_citation": "Nigeria#0",
+      "rule_evidence": [
+        "Nigeria#0",
+        "Nigeria#49",
+        "Nigeria#65"
+      ],
+      "rule_correct": true,
+      "rule_citation_correct": true,
+      "tfidf_answer": "I don't know",
+      "tfidf_citation": null,
+      "tfidf_correct": false,
+      "tfidf_citation_correct": false
+    }
+  ],
+  "rule_accuracy": 1.0,
+  "rule_citation_accuracy": 1.0,
+  "tfidf_accuracy": 0.3,
+  "tfidf_citation_accuracy": 0.3
+}
