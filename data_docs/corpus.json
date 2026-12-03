@@ -1,0 +1,369 @@
+{
+  "source": "Wikipedia plain-text extracts via the MediaWiki API",
+  "license": "CC BY-SA 4.0",
+  "retrieved": "2026-12-02",
+  "documents": [
+    {
+      "title": "France",
+      "file": "France.txt",
+      "bytes": 92804,
+      "chars": 92591
+    },
+    {
+      "title": "Germany",
+      "file": "Germany.txt",
+      "bytes": 56076,
+      "chars": 55995
+    },
+    {
+      "title": "Italy",
+      "file": "Italy.txt",
+      "bytes": 94406,
+      "chars": 94285
+    },
+    {
+      "title": "Spain",
+      "file": "Spain.txt",
+      "bytes": 98942,
+      "chars": 98686
+    },
+    {
+      "title": "United Kingdom",
+      "file": "United_Kingdom.txt",
+      "bytes": 95269,
+      "chars": 95194
+    },
+    {
+      "title": "Netherlands",
+      "file": "Netherlands.txt",
+      "bytes": 82825,
+      "chars": 82700
+    },
+    {
+      "title": "Belgium",
+      "file": "Belgium.txt",
+      "bytes": 61284,
+      "chars": 61181
+    },
+    {
+      "title": "Switzerland",
+      "file": "Switzerland.txt",
+      "bytes": 82564,
+      "chars": 82417
+    },
+    {
+      "title": "Austria",
+      "file": "Austria.txt",
+      "bytes": 72242,
+      "chars": 72088
+    },
+    {
+      "title": "Poland",
+      "file": "Poland.txt",
+      "bytes": 80509,
+      "chars": 80213
+    },
+    {
+      "title": "Greece",
+      "file": "Greece.txt",
+      "bytes": 99433,
+      "chars": 98886
+    },
+    {
+      "title": "Portugal",
+      "file": "Portugal.txt",
+      "bytes": 54906,
+      "chars": 54809
+    },
+    {
+      "title": "Sweden",
+      "file": "Sweden.txt",
+      "bytes": 96102,
+      "chars": 95797
+    },
+    {
+      "title": "Norway",
+      "file": "Norway.txt",
+      "bytes": 95448,
+      "chars": 95227
+    },
+    {
+      "title": "Denmark",
+      "file": "Denmark.txt",
+      "bytes": 79676,
+      "chars": 79516
+    },
+    {
+      "title": "Finland",
+      "file": "Finland.txt",
+      "bytes": 84897,
+      "chars": 84662
+    },
+    {
+      "title": "Ireland",
+      "file": "Ireland.txt",
+      "bytes": 90057,
+      "chars": 89932
+    },
+    {
+      "title": "Ukraine",
+      "file": "Ukraine.txt",
+      "bytes": 85091,
+      "chars": 84980
+    },
+    {
+      "title": "Japan",
+      "file": "Japan.txt",
+      "bytes": 52874,
+      "chars": 52702
+    },
+    {
+      "title": "China",
+      "file": "China.txt",
+      "bytes": 62222,
+      "chars": 62118
+    },
+    {
+      "title": "India",
+      "file": "India.txt",
+      "bytes": 81308,
+      "chars": 81116
+    },
+    {
+      "title": "Indonesia",
+      "file": "Indonesia.txt",
+      "bytes": 65879,
+      "chars": 65810
+    },
+    {
+      "title": "Pakistan",
+      "file": "Pakistan.txt",
+      "bytes": 81344,
+      "chars": 81216
+    },
+    {
+      "title": "Bangladesh",
+      "file": "Bangladesh.txt",
+      "bytes": 70570,
+      "chars": 70490
+    },
+    {
+      "title": "Thailand",
+      "file": "Thailand.txt",
+      "bytes": 77825,
+      "chars": 77320
+    },
+    {
+      "title": "Vietnam",
+      "file": "Vietnam.txt",
+      "bytes": 88249,
+      "chars": 87356
+    },
+    {
+      "title": "Philippines",
+      "file": "Philippines.txt",
+      "bytes": 69240,
+      "chars": 69150
+    },
+    {
+      "title": "South Korea",
+      "file": "South_Korea.txt",
+      "bytes": 84955,
+      "chars": 84816
+    },
+    {
+      "title": "Malaysia",
+      "file": "Malaysia.txt",
+      "bytes": 62583,
+      "chars": 62524
+    },
+    {
+      "title": "Singapore",
+      "file": "Singapore.txt",
+      "bytes": 88486,
+      "chars": 88342
+    },
+    {
+      "title": "Kazakhstan",
+      "file": "Kazakhstan.txt",
+      "bytes": 89379,
+      "chars": 89120
+    },
+    {
+      "title": "Turkey",
+      "file": "Turkey.txt",
+      "bytes": 73231,
+      "chars": 72969
+    },
+    {
+      "title": "Saudi Arabia",
+      "file": "Saudi_Arabia.txt",
+      "bytes": 96020,
+      "chars": 95842
+    },
+    {
+      "title": "Israel",
+      "file": "Israel.txt",
+      "bytes": 97774,
+      "chars": 97539
+    },
+    {
+      "title": "Nepal",
+      "file": "Nepal.txt",
+      "bytes": 83126,
+      "chars": 82958
+    },
+    {
+      "title": "Sri Lanka",
+      "file": "Sri_Lanka.txt",
+      "bytes": 78110,
+      "chars": 77881
+    },
+    {
+      "title": "Mongolia",
+      "file": "Mongolia.txt",
+      "bytes": 53942,
+      "chars": 53754
+    },
+    {
+      "title": "Myanmar",
+      "file": "Myanmar.txt",
+      "bytes": 85272,
+      "chars": 84982
+    },
+    {
+      "title": "United States",
+      "file": "United_States.txt",
+      "bytes": 93357,
+      "chars": 93233
+    },
+    {
+      "title": "Canada",
+      "file": "Canada.txt",
+      "bytes": 67372,
+      "chars": 67255
+    },
+    {
+      "title": "Mexico",
+      "file": "Mexico.txt",
+      "bytes": 93388,
+      "chars": 93105
+    },
+    {
+      "title": "Brazil",
+      "file": "Brazil.txt",
+      "bytes": 86769,
+      "chars": 86565
+    },
+    {
+      "title": "Argentina",
+      "file": "Argentina.txt",
+      "bytes": 83707,
+      "chars": 83382
+    },
+    {
+      "title": "Chile",
+      "file": "Chile.txt",
+      "bytes": 90231,
+      "chars": 90012
+    },
+    {
+      "title": "Colombia",
+      "file": "Colombia.txt",
+      "bytes": 80481,
+      "chars": 80233
+    },
+    {
+      "title": "Peru",
+      "file": "Peru.txt",
+      "bytes": 95063,
+      "chars": 94828
+    },
+    {
+      "title": "Cuba",
+      "file": "Cuba.txt",
+      "bytes": 87902,
+      "chars": 87689
+    },
+    {
+      "title": "Jamaica",
+      "file": "Jamaica.txt",
+      "bytes": 69438,
+      "chars": 69356
+    },
+    {
+      "title": "Egypt",
+      "file": "Egypt.txt",
+      "bytes": 102716,
+      "chars": 102235
+    },
+    {
+      "title": "Nigeria",
+      "file": "Nigeria.txt",
+      "bytes": 100383,
+      "chars": 100260
+    },
+    {
+      "title": "Kenya",
+      "file": "Kenya.txt",
+      "bytes": 83594,
+      "chars": 83500
+    },
+    {
+      "title": "South Africa",
+      "file": "South_Africa.txt",
+      "bytes": 88625,
+      "chars": 88535
+    },
+    {
+      "title": "Morocco",
+      "file": "Morocco.txt",
+      "bytes": 87676,
+      "chars": 87287
+    },
+    {
+      "title": "Ethiopia",
+      "file": "Ethiopia.txt",
+      "bytes": 86464,
+      "chars": 86193
+    },
+    {
+      "title": "Ghana",
+      "file": "Ghana.txt",
+      "bytes": 49499,
+      "chars": 49431
+    },
+    {
+      "title": "Algeria",
+      "file": "Algeria.txt",
+      "bytes": 72344,
+      "chars": 72199
+    },
+    {
+      "title": "Angola",
+      "file": "Angola.txt",
+      "bytes": 72280,
+      "chars": 72118
+    },
+    {
+      "title": "Tanzania",
+      "file": "Tanzania.txt",
+      "bytes": 79949,
+      "chars": 79841
+    },
+    {
+      "title": "Australia",
+      "file": "Australia.txt",
+      "bytes": 63048,
+      "chars": 62980
+    },
+    {
+      "title": "New Zealand",
+      "file": "New_Zealand.txt",
+      "bytes": 66952,
+      "chars": 66755
+    }
+  ],
+  "n_documents": 60,
+  "total_bytes": 4846158
+}
