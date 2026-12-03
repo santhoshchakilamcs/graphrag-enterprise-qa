@@ -30,7 +30,7 @@ backward compatibility.
 
 Rule-based modes only: no model downloads. The tables graph is built
 from data/ at startup (~30 ms). The documents index is built from
-data_docs/ (~2.5 s, ~550 MB). If data_docs/ is missing, the documents
+data_docs/ (~2.5 s; the container uses ~390 MB in total). If data_docs/ is missing, the documents
 pages say so and the documents API returns 503.
 
 Run from the repo root:

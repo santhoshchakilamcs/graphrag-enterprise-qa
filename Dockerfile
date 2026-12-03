@@ -19,7 +19,8 @@ RUN useradd --create-home appuser
 USER appuser
 
 # Most hosts (Render, Railway, Fly, Cloud Run) set $PORT.
-# Memory: the documents index needs about 550 MB; use an instance with 1 GB.
+# Memory: the running container uses about 390 MB with both modes loaded
+# (measured with docker stats). It runs under a 512 MB limit; 1 GB leaves headroom.
 ENV PORT=8000
 EXPOSE 8000
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
