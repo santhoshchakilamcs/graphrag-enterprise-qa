@@ -1,0 +1,256 @@
+[
+ {
+  "id": "p01",
+  "intent": "identify_paper",
+  "kind": "text",
+  "question": "Which paper introduced a method that builds on GraphRAG and reports an R@5 of 83.0 on HotpotQA?",
+  "ground_truth": "HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models",
+  "method": "GraphRAG",
+  "dataset": "HotpotQA",
+  "metric": "R@5",
+  "value": 83.0
+ },
+ {
+  "id": "p02",
+  "intent": "identify_paper",
+  "kind": "text",
+  "question": "Which paper introduced a method that corrects retrieval mistakes, builds on Self-RAG, and reports beating RAG by 7.0% accuracy on PopQA?",
+  "ground_truth": "Corrective Retrieval Augmented Generation",
+  "method": "Self-RAG",
+  "baseline": "RAG",
+  "margin": 7.0,
+  "dataset": "PopQA"
+ },
+ {
+  "id": "p03",
+  "intent": "identify_paper",
+  "kind": "text",
+  "question": "Which paper introduced a method that builds on both StructGPT and KAPING and evaluates on ExplaGraphs?",
+  "ground_truth": "G-Retriever: Retrieval-Augmented Generation for Textual Graph Understanding and Question Answering",
+  "methods": [
+   "StructGPT",
+   "KAPING"
+  ],
+  "dataset": "ExplaGraphs"
+ },
+ {
+  "id": "p04",
+  "intent": "identify_paper",
+  "kind": "text",
+  "question": "Which 2024 paper cites RAG, Self-RAG, and GraphRAG among its references?",
+  "ground_truth": "KG-Retriever: Efficient Knowledge Indexing for Retrieval-Augmented Large Language Models",
+  "methods": [
+   "RAG",
+   "Self-RAG",
+   "GraphRAG"
+  ],
+  "year": "2024"
+ },
+ {
+  "id": "p05",
+  "intent": "lineage",
+  "kind": "text",
+  "question": "HippoRAG builds on a 2024 method for tree-organized retrieval. Which paper introduced that method?",
+  "ground_truth": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+  "paper": "HippoRAG",
+  "year": "2024",
+  "title_phrase": "tree-organized retrieval"
+ },
+ {
+  "id": "p06",
+  "intent": "lineage",
+  "kind": "text",
+  "question": "LightRAG builds on a 2024 method for query-focused summarization over graphs. Which paper introduced it?",
+  "ground_truth": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+  "paper": "LightRAG",
+  "year": "2024",
+  "title_phrase": "query-focused summarization"
+ },
+ {
+  "id": "p07",
+  "intent": "lineage",
+  "kind": "text",
+  "question": "CRAG builds on Self-RAG. Which 2020 paper did Self-RAG cite that introduced retrieval-augmented generation?",
+  "ground_truth": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+  "paper": "Self-RAG",
+  "year": "2020",
+  "title_phrase": "retrieval-augmented generation"
+ },
+ {
+  "id": "p08",
+  "intent": "lineage",
+  "kind": "text",
+  "question": "G-Retriever builds on StructGPT. Which dataset did StructGPT evaluate on that G-Retriever did NOT evaluate on?",
+  "ground_truth": "MetaQA",
+  "method_a": "StructGPT",
+  "method_b": "G-Retriever"
+ },
+ {
+  "id": "p09",
+  "intent": "compare_numbers",
+  "kind": "compare",
+  "question": "In the CRAG paper's table, under the LLaMA2-hf-7b base model, which scores higher on PopQA accuracy, CRAG or Self-CRAG, and by how much?",
+  "ground_truth": "CRAG by 5.9 points",
+  "paper": "CRAG",
+  "block": "LLaMA2-hf-7b",
+  "dataset": "PopQA",
+  "metric": "accuracy",
+  "method_a": "CRAG",
+  "method_b": "Self-CRAG",
+  "citation_values": [
+   54.9,
+   49.0
+  ]
+ },
+ {
+  "id": "p10",
+  "intent": "compare_numbers",
+  "kind": "compare",
+  "question": "In the CRAG paper's table, under the SelfRAG-LLaMA2-7b base model, which scores higher on PopQA accuracy, CRAG or Self-CRAG, and by how much?",
+  "ground_truth": "Self-CRAG by 2.0 points",
+  "paper": "CRAG",
+  "block": "SelfRAG-LLaMA2-7b",
+  "dataset": "PopQA",
+  "metric": "accuracy",
+  "method_a": "CRAG",
+  "method_b": "Self-CRAG",
+  "citation_values": [
+   59.8,
+   61.8
+  ]
+ },
+ {
+  "id": "p11",
+  "intent": "compare_numbers",
+  "kind": "number",
+  "question": "In the CRAG paper, by how much more does Self-CRAG beat Self-RAG on PopQA accuracy than CRAG beats RAG?",
+  "ground_truth": "13.0 points",
+  "paper": "CRAG",
+  "dataset": "PopQA",
+  "metric": "accuracy",
+  "margin_a": {
+   "method": "CRAG",
+   "baseline": "RAG"
+  },
+  "margin_b": {
+   "method": "Self-CRAG",
+   "baseline": "Self-RAG"
+  },
+  "citation_values": [
+   7.0,
+   20.0
+  ],
+  "value": 13.0,
+  "tolerance": 0.05
+ },
+ {
+  "id": "p12",
+  "intent": "compare_numbers",
+  "kind": "compare",
+  "question": "In the HippoRAG paper's table, which scores higher on HotpotQA R@5, IRCoT + HippoRAG (ColBERTv2) or IRCoT + ColBERTv2, and by how much?",
+  "ground_truth": "IRCoT + HippoRAG (ColBERTv2) by 1.0 points",
+  "paper": "HippoRAG",
+  "dataset": "HotpotQA",
+  "metric": "R@5",
+  "method_a": "IRCoT + HippoRAG (ColBERTv2)",
+  "method_b": "IRCoT + ColBERTv2",
+  "citation_values": [
+   83.0,
+   82.0
+  ]
+ },
+ {
+  "id": "p13",
+  "intent": "compare_numbers",
+  "kind": "compare",
+  "question": "In the HippoRAG paper's table, which scores higher on MuSiQue R@5, IRCoT + HippoRAG (ColBERTv2) or IRCoT + BM25 (Default), and by how much?",
+  "ground_truth": "IRCoT + HippoRAG (ColBERTv2) by 12.9 points",
+  "paper": "HippoRAG",
+  "dataset": "MuSiQue",
+  "metric": "R@5",
+  "method_a": "IRCoT + HippoRAG (ColBERTv2)",
+  "method_b": "IRCoT + BM25 (Default)",
+  "citation_values": [
+   57.6,
+   44.7
+  ]
+ },
+ {
+  "id": "p14",
+  "intent": "exclusion",
+  "kind": "text",
+  "question": "Which method was evaluated on ASQA but NOT on 2WikiMultihopQA?",
+  "ground_truth": "Self-RAG",
+  "dataset_yes": "ASQA",
+  "dataset_no": "2WikiMultihopQA"
+ },
+ {
+  "id": "p15",
+  "intent": "exclusion",
+  "kind": "text",
+  "question": "Which 2023 method was evaluated on ComplexWebQuestions, MetaQA, and WebQuestionsSP, but NOT on WebQuestions?",
+  "ground_truth": "NuTrea",
+  "year": "2023",
+  "dataset_no": "WebQuestions",
+  "datasets_yes": [
+   "ComplexWebQuestions",
+   "MetaQA",
+   "WebQSP"
+  ]
+ },
+ {
+  "id": "p16",
+  "intent": "exclusion",
+  "kind": "text",
+  "question": "Which method was evaluated on PopQA, Biography, PubHealth, and ARC-Challenge, but NOT on TriviaQA?",
+  "ground_truth": "CRAG",
+  "datasets_yes": [
+   "PopQA",
+   "Biography",
+   "PubHealth",
+   "ARC-Challenge"
+  ],
+  "dataset_no": "TriviaQA"
+ },
+ {
+  "id": "p17",
+  "intent": "best_pick",
+  "kind": "text",
+  "question": "If you wanted the highest reported R@5 on HotpotQA in the HippoRAG paper's table, which method would you pick?",
+  "ground_truth": "IRCoT + HippoRAG (ColBERTv2)",
+  "paper": "HippoRAG",
+  "dataset": "HotpotQA",
+  "metric": "R@5"
+ },
+ {
+  "id": "p18",
+  "intent": "best_pick",
+  "kind": "text",
+  "question": "If you wanted the highest reported accuracy on PopQA in the CRAG paper's table under the SelfRAG-LLaMA2-7b base model, which method would you pick?",
+  "ground_truth": "Self-CRAG",
+  "paper": "CRAG",
+  "block": "SelfRAG-LLaMA2-7b",
+  "dataset": "PopQA",
+  "metric": "accuracy"
+ },
+ {
+  "id": "p19",
+  "intent": "cites_who",
+  "kind": "number",
+  "question": "How many papers in the corpus cite the GraphRAG paper?",
+  "ground_truth": "20",
+  "method": "GraphRAG",
+  "count_of": "GraphRAG",
+  "value": 20,
+  "tolerance": 0.05
+ },
+ {
+  "id": "p20",
+  "intent": "cites_who",
+  "kind": "set",
+  "question": "Which 2024 papers in the corpus cite Self-RAG?",
+  "ground_truth": "Corrective Retrieval Augmented Generation; KG-Retriever: Efficient Knowledge Indexing for Retrieval-Augmented Large Language Models; Mindful-RAG: A Study of Points of Failure in Retrieval Augmented Generation; RuleRAG: Rule-Guided Retrieval-Augmented Generation with Language Models for Question Answering; Think-on-Graph 2.0: Deep and Faithful Large Language Model Reasoning with Knowledge-guided Retrieval Augmented Generation",
+  "year": "2024",
+  "method": "Self-RAG"
+ }
+]
