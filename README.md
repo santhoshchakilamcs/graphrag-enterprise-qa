@@ -231,6 +231,37 @@ Scored two ways: the exact answer, and whether the cited passage actually contai
 
 The graph stage does the work: the same regexes over TF-IDF's top passage get 6/20. The 0.5B model mostly fails on format: it answers with the country name and rarely cites in a parseable form. The 1.5B and 1.7B models are a different class. Qwen2.5-1.5B's misses are one older population figure from the article and two right answers with an ISO code attached ("dinar (DZD)"), which the strict scorer counts as wrong. SmolLM2-1.7B's are genuine value errors: Brazil's former capital, two older population estimates, and "DZD" instead of "dinar".
 
+## Papers mode
+
+Question answering over 60 arXiv papers on retrieval-augmented
+generation, knowledge-graph QA, and GraphRAG (5.1 MB, 7,135 chunks,
+29,863 graph nodes, 157,990 edges, 393 citation edges, 125 reported
+results). Corpus: `data_papers/` + `data_papers/corpus_papers.json`,
+reproduced with `python fetch_corpus_papers.py`. Full write-up:
+`docs_papers.md`.
+
+The 20 questions are tough and indirect - no question asks directly
+for a fact stated in one place. Each one forces reasoning across the
+graph: identify a paper from a description, follow a citation chain,
+compare two reported numbers and subtract, exclude a dataset, pick
+the best reported score, count or list the papers that cite one.
+
+| Mode | Exact | Citation |
+| --- | --- | --- |
+| Rule-based (graph reasoning) | 20/20 = 100% | 20/20 = 100% |
+| TF-IDF only (no graph) | 5/20 = 25% | 5/20 = 25% |
+| LLM Qwen2.5-0.5B-Instruct | 1/20 = 5% | 3/20 = 15% |
+| LLM Qwen2.5-1.5B-Instruct | 2/20 = 10% | 13/20 = 65% |
+| LLM SmolLM2-1.7B-Instruct | 2/20 = 10% | 8/20 = 40% |
+
+![Papers accuracy comparison](results_papers/accuracy_comparison.svg)
+![Papers per-question correctness](results_papers/per_question_correctness.svg)
+
+No LLM gets any comparison, best-pick, exclusion, or cites-who
+question right: the failures are in the reasoning step (arithmetic,
+set operations, counting), not in finding the evidence. Per-question
+results and charts: `results_papers/report.html`.
+
 ## How to run the evals
 
 ```bash
