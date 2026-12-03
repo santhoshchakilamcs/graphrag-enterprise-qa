@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Ask the documents · GraphRAG Enterprise QA{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Ask the documents</h1>
+  <p>Ask about the capital, largest city, population, official language, currency or area of any of 60 countries. The system answers from Wikipedia text: TF-IDF finds candidate passages, then the entity graph reranks them. It extracts the answer and cites the exact passage it came from.</p>
+</div>
+
+{% if not docs_summary %}
+<section class="card">
+  <h2>Corpus not found</h2>
+  <p>Documents mode reads 60 Wikipedia articles from <code>data_docs/</code>, which is missing. Restore it from git (<code>git checkout -- data_docs</code>) or re-download it, then restart the server:</p>
+  <pre><code>python fetch_corpus.py</code></pre>
+</section>
+{% else %}
+<section class="card">
+  <form class="ask-bar" id="ask-form" autocomplete="off">
+    <input id="q" name="q" type="text" maxlength="500" value="{{ initial_question }}"
+           placeholder="What is the capital of Brazil?" aria-label="Question about a country">
+    <button class="btn btn-primary" id="ask-btn" type="submit">Ask</button>
+  </form>
+  <details class="examples" open>
+    <summary>Example questions (the 20 benchmark questions)</summary>
+    <div class="chips">
+      {% for item in questions %}
+      <button type="button" class="chip" data-q="{{ item.question }}">{{ item.question }}</button>
+      {% endfor %}
+    </div>
+  </details>
+  <p class="mode-note">{{ "{:,}".format(docs_summary.n_documents) }} articles &middot; {{ "{:,}".format(docs_summary.n_chunks) }} passages &middot; {{ "{:,}".format(docs_summary.nodes) }} graph nodes &middot; {{ "{:,}".format(docs_summary.edges) }} edges{% if docs_summary.retrieved %} &middot; text retrieved {{ docs_summary.retrieved }}{% endif %}</p>
+</section>
+
+<div class="result" id="result" aria-live="polite">
+  <section class="card">
+    <div class="answer-head">
+      <div>
+        <div class="answer-label">Answer</div>
+        <p class="answer-text" id="answer"></p>
+      </div>
+      <a class="btn btn-ghost" id="share" href="#">Copy link</a>
+    </div>
+    <div class="meta" id="meta"></div>
+  </section>
+
+  <section class="card">
+    <h3>Evidence passages</h3>
+    <p class="graph-note" style="margin-top:0">The top passages after graph reranking, in rank order. The cited passage is outlined and the answer is highlighted.</p>
+    <div class="chunks" id="chunks"></div>
+  </section>
+
+  <section class="card graph-card">
+    <div class="graph-head">
+      <h3>How the passages connect</h3>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="graph"></div>
+    <p class="graph-note">Article &rarr; the passages it CONTAINS &rarr; the entities the cited passage MENTIONS. Entities shared across passages are what the graph rerank uses. Click a passage to jump to it.</p>
+  </section>
+  <p class="attribution">Text from Wikipedia, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <span id="source-link"></span></p>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if docs_summary %}
+<script src="{{ url_for('static', path='graph.js') }}"></script>
+<script src="{{ url_for('static', path='documents.js') }}"></script>
+{% endif %}
+{% endblock %}

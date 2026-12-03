@@ -20,7 +20,24 @@
 </section>
 
 <section class="card">
-  <h2>The problem</h2>
+  <h2>Two modes, one approach</h2>
+  <p>Both modes answer by walking a knowledge graph, return extractive answers with their evidence, and say &ldquo;I don&rsquo;t know&rdquo; rather than guess.</p>
+  <div class="steps">
+    <div class="step">
+      <h4>Tables: Northwind sales data</h4>
+      <p>Totals, counts and rankings computed by traversing customers, orders, products and suppliers. {% if results %}<strong>{{ results.graphrag_correct }}/{{ results.n_questions }}</strong> vs {{ results.baseline_correct }}/{{ results.n_questions }} for retrieval.{% endif %}</p>
+      <p style="margin-top:10px"><a href="/ask">Ask the tables &rarr;</a></p>
+    </div>
+    <div class="step">
+      <h4>Documents: 60 Wikipedia articles</h4>
+      <p>Facts extracted from text, with TF-IDF retrieval reranked by an entity graph and every answer citing its passage. {% if docs_results %}<strong>{{ docs_results.rule_correct }}/{{ docs_results.n_questions }}</strong> exact with {{ docs_results.rule_citation_correct }}/{{ docs_results.n_questions }} correct citations, vs {{ docs_results.tfidf_correct }}/{{ docs_results.n_questions }} for TF-IDF alone.{% endif %}</p>
+      <p style="margin-top:10px">{% if docs_summary %}<a href="/documents">Ask the documents &rarr;</a>{% else %}<span class="pill warn">corpus missing</span>{% endif %}</p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>The problem (tables mode)</h2>
   <p>Text retrieval answers from a sample. Ask it for a total, a count or a ranking over a whole dataset, and it can only see the chunks it retrieved, so it undercounts.</p>
   <p><strong>&ldquo;What is the total revenue from the Beverages category?&rdquo;</strong></p>
   <div class="compare">
@@ -72,7 +89,8 @@
     <li><strong>Closed question set.</strong> The parser covers specific intents. 20/20 shows the traversal is correct for these question shapes, not that it understands arbitrary questions.</li>
     <li><strong>Small sample data.</strong> 830 orders, 77 products. Nothing here demonstrates production scale or real ERP data quality.</li>
     <li><strong>Simple baselines by design.</strong> Top-50 TF-IDF and top-50 embeddings. Hybrid retrieval or SQL generation would score higher. The comparison shows the graph's advantage on aggregation, not a ceiling for retrieval.</li>
-    <li><strong>This site runs rule-based mode.</strong> LLM mode (Qwen2.5-0.5B routing, 18/20) runs from the command line only.</li>
+    <li><strong>Documents mode is a closed question set too.</strong> Six fact types over 60 articles, with rule-based entity extraction (capitalised names and years). It misses paraphrase and coreference. See <a href="{{ github_url }}/blob/main/docs_mode.md">docs_mode.md</a>.</li>
+    <li><strong>This site runs the rule-based modes.</strong> The LLM modes (Qwen2.5 0.5B/1.5B, SmolLM2 1.7B) run from the command line only. Their scores are on the <a href="/benchmark">benchmark</a>.</li>
   </ul>
 </section>
 
