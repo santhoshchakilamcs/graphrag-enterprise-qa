@@ -3,9 +3,17 @@
 {% macro cell(answer, correct) -%}
 <div class="cell-ans"><span class="mark {{ 'ok' if correct else 'no' }}" aria-label="{{ 'correct' if correct else 'wrong' }}">{{ '✓' if correct else '✗' }}</span><span class="txt">{{ answer|truncate(70, True, '…') }}</span></div>
 {%- endmacro %}
+{% macro dcell(r, key) -%}
+{%- set correct = r[key ~ '_correct'] -%}{%- set cited = r[key ~ '_citation_correct'] -%}
+<div class="cell-ans"><span class="mark {{ 'ok' if correct else 'no' }}" aria-label="{{ 'correct' if correct else 'wrong' }}">{{ '✓' if correct else '✗' }}</span><span class="txt">{{ (r[key ~ '_answer'] or '—')|truncate(40, True, '…') }}<span class="cite {{ 'ok' if cited else 'no' }}" title="citation {{ 'correct' if cited else 'wrong or missing' }}">{{ 'cite ✓' if cited else 'cite ✗' }}</span></span></div>
+{%- endmacro %}
 {% block content %}
-<div class="page-head">
-  <h1>Benchmark: 20 business questions</h1>
+<div class="bench-tabs">
+  <a class="btn btn-ghost" href="#tables">Tables mode (Northwind)</a>
+  {% if docs_results %}<a class="btn btn-ghost" href="#documents">Documents mode (Wikipedia)</a>{% endif %}
+</div>
+<div class="page-head" id="tables">
+  <h1>Tables mode: 20 business questions</h1>
   <p>Every system answers the same 20 questions over the same Northwind data. Ground truth is computed from the CSVs with pandas at run time. These numbers come from <code>results.json</code>, written by <code>run_eval.py --llm --embedding</code>.</p>
 </div>
 
@@ -43,6 +51,55 @@
           {% if results.llm_correct is defined %}<td>{{ cell(r.llm_answer, r.llm_correct) }}</td>{% endif %}
           <td>{{ cell(r.baseline_answer, r.baseline_correct) }}</td>
           {% if results.embedding_baseline_correct is defined %}<td>{{ cell(r.embedding_answer, r.embedding_correct) }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if docs_results %}
+{% set dr = docs_results %}
+{% set models = dr.llm_models or {} %}
+<div class="page-head" id="documents" style="padding-top:56px">
+  <h1>Documents mode: 20 factoid questions</h1>
+  <p>Questions over 60 Wikipedia country articles. Scored two ways: the exact answer, and whether the cited passage actually contains it. Every ground truth was checked word for word against the corpus before the eval ran. Numbers come from <code>results_docs.json</code>, written by <code>run_docs_eval.py --llm</code>.</p>
+</div>
+<section class="card">
+  <h2>Accuracy</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Mode</th><th>Exact answer</th><th>Citation</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Rule-based (TF-IDF + entity graph)</strong></td><td class="num">{{ dr.rule_correct }}/{{ dr.n_questions }}</td><td class="num">{{ dr.rule_citation_correct }}/{{ dr.n_questions }}</td></tr>
+        <tr><td>TF-IDF only (no graph rerank)</td><td class="num">{{ dr.tfidf_correct }}/{{ dr.n_questions }}</td><td class="num">{{ dr.tfidf_citation_correct }}/{{ dr.n_questions }}</td></tr>
+        {% for key, m in models.items() if m.loaded %}
+        <tr><td>LLM <code>{{ m.model_name }}</code></td><td class="num">{{ m.correct }}/{{ dr.n_questions }}</td><td class="num">{{ m.citation_correct }}/{{ dr.n_questions }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:14px">The graph stage does the work: the same regexes over TF-IDF's top passage get {{ dr.tfidf_correct }}/{{ dr.n_questions }}. Adding the entity-graph rerank and the preferences for the named article and its lead section gets {{ dr.rule_correct }}/{{ dr.n_questions }}. LLM modes read the same top-3 passages and their own answer is scored. Full write-up: <a href="{{ github_url }}/blob/main/docs_mode.md">docs_mode.md</a>.</p>
+</section>
+
+<section class="card">
+  <h2>Every question</h2>
+  <p>Click a question to run it live and see the cited passage.</p>
+  <div class="table-wrap">
+    <table class="bench">
+      <thead>
+        <tr><th>#</th><th>Question</th><th>Ground truth</th><th>Rule-based</th><th>TF-IDF only</th>{% for key, m in models.items() if m.loaded %}<th>{{ m.model_name.split('/')[-1] }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for r in dr.results %}
+        <tr class="q-row">
+          <td>{{ r.id }}</td>
+          <td><a href="/documents?q={{ r.question|urlencode }}">{{ r.question }}</a></td>
+          <td>{{ r.ground_truth }}</td>
+          <td>{{ dcell(r, 'rule') }}</td>
+          <td>{{ dcell(r, 'tfidf') }}</td>
+          {% for key, m in models.items() if m.loaded %}<td>{{ dcell(r, key) }}</td>{% endfor %}
         </tr>
         {% endfor %}
       </tbody>

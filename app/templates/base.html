@@ -16,10 +16,11 @@
       <span class="brand-text">GraphRAG QA</span>
     </a>
     <div class="nav-links">
-      <a href="/ask" class="{{ 'active' if active == 'ask' }}">Ask</a>
+      <a href="/ask" class="{{ 'active' if active == 'ask' }}" title="Ask the Northwind sales tables">Tables</a>
+      <a href="/documents" class="{{ 'active' if active == 'documents' }}" title="Ask the Wikipedia documents">Documents</a>
       <a href="/explore" class="{{ 'active' if active == 'explore' }}">Explore</a>
       <a href="/benchmark" class="{{ 'active' if active == 'benchmark' }}">Benchmark</a>
-      <a href="/docs">API</a>
+      <a href="/docs" class="nav-api">API</a>
     </div>
     <a class="nav-gh" href="{{ github_url }}">GitHub &#8599;</a>
   </div>
@@ -29,8 +30,8 @@
 </main>
 <footer class="site">
   <div class="wrap">
-    <span>A project by Santhosh Chakilam. Data: Northwind Traders sample data.</span>
-    <span>{{ "{:,}".format(stats.total_nodes) }} nodes &middot; {{ "{:,}".format(stats.total_edges) }} edges &middot; rule-based mode &middot; <a href="/api/health">health</a></span>
+    <span>A project by Santhosh Chakilam. Data: Northwind Traders sample data; Wikipedia (CC BY-SA 4.0).</span>
+    <span>{{ "{:,}".format(stats.total_nodes) }} nodes &middot; {{ "{:,}".format(stats.total_edges) }} edges &middot; rule-based &middot; <a href="/docs">API docs</a> &middot; <a href="/api/health">health</a></span>
   </div>
 </footer>
 {% block scripts %}{% endblock %}

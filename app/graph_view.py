@@ -234,3 +234,63 @@ def schema_counts(g: nx.MultiDiGraph) -> dict:
         "nodes": [{"type": t, "count": nodes[t]} for t in NODE_TYPES],
         "edges": [{"relation": r, "count": edges[r]} for r in EDGE_TYPES],
     }
+
+
+# --- documents mode -------------------------------------------------------------
+
+DOCS_MAX_ENTITIES = 12
+
+
+def docs_subgraph(g: nx.MultiDiGraph, evidence_ids: list[str], citation: str | None, answer: str) -> dict | None:
+    """Document -> evidence Chunks -> Entities the cited chunk mentions.
+
+    Layer 0 holds the document(s) the evidence came from, layer 1 the
+    ranked evidence chunks (the cited one highlighted), layer 2 the
+    entities the cited chunk mentions, so shared entities show how
+    the graph rerank links chunks. Read-only, like the CSV views.
+    """
+    chunks = [("Chunk", cid) for cid in evidence_ids if ("Chunk", cid) in g]
+    if not chunks:
+        return None
+    docs = list(dict.fromkeys(("Document", g.nodes[c]["doc"]) for c in chunks))
+    focus = ("Chunk", citation) if citation and ("Chunk", citation) in g else chunks[0]
+    mentions: dict[tuple, int] = {}
+    for _, ent, d in g.out_edges(focus, data=True):
+        if d.get("relation") == "MENTIONS":
+            mentions[ent] = mentions.get(ent, 0) + int(d.get("count", 1))
+    answer_l = answer.lower()
+    ranked = sorted(mentions, key=lambda e: (str(e[1]).lower() not in answer_l and answer_l not in str(e[1]).lower(), -mentions[e], str(e[1])))
+    entities = ranked[:DOCS_MAX_ENTITIES]
+    hidden = []
+    if len(mentions) > len(entities):
+        hidden.append({"layer": 2, "type": "Entity", "shown": len(entities), "total": len(mentions)})
+
+    edges = [(("Document", g.nodes[c]["doc"]), c, "CONTAINS") for c in chunks]
+    ent_set = set(entities)
+    for c in chunks:
+        for _, ent, d in g.out_edges(c, data=True):
+            if d.get("relation") == "MENTIONS" and ent in ent_set:
+                edges.append((c, ent, "MENTIONS"))
+    edges = list(dict.fromkeys(edges))
+
+    def highlighted(node: tuple) -> bool:
+        if node == focus and citation:
+            return True
+        return node[0] == "Entity" and str(node[1]).lower() == answer_l
+
+    nodes = []
+    for layer, layer_nodes in enumerate([docs, chunks, entities]):
+        for node in layer_nodes:
+            nodes.append({
+                "id": node_key(node),
+                "label": str(g.nodes[node].get("name", node[1])),
+                "type": g.nodes[node]["type"],
+                "layer": layer,
+                "seed": layer == 0,
+                "highlight": highlighted(node),
+            })
+    return {
+        "nodes": nodes,
+        "edges": [{"source": node_key(u), "target": node_key(v), "relation": r} for u, v, r in edges],
+        "hidden": hidden,
+    }

@@ -11,7 +11,8 @@
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var TYPE_COLORS = {
     Customer: '#2563eb', Order: '#64748b', Product: '#059669', Supplier: '#d97706',
-    Category: '#7c3aed', Employee: '#db2777', Shipper: '#0891b2'
+    Category: '#7c3aed', Employee: '#db2777', Shipper: '#0891b2',
+    Document: '#0f172a', Chunk: '#0d9488', Entity: '#c2410c'
   };
   var NODE_W = 210, NODE_H = 28, ROW = 36, TOP = 34, PAD_X = 20;
 

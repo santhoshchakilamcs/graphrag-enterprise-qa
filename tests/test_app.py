@@ -105,3 +105,67 @@ def test_benchmark_lists_every_question(client):
     html = client.get("/benchmark").text
     for q in QUESTIONS:
         assert q["id"] in html
+
+
+# --- documents mode ---------------------------------------------------------
+
+import app.main as app_main  # noqa: E402
+
+DOCS_DIR = os.path.join(ROOT, "data_docs")
+HAS_CORPUS = os.path.isdir(DOCS_DIR) and any(f.endswith(".txt") for f in os.listdir(DOCS_DIR))
+DOCS_RESULTS = json.load(open(os.path.join(ROOT, "results_docs.json")))["results"]
+needs_corpus = pytest.mark.skipif(not HAS_CORPUS, reason="data_docs/ missing")
+
+
+def test_documents_page_and_benchmark_render(client):
+    assert client.get("/documents").status_code == 200
+    html = client.get("/benchmark").text
+    assert 'id="documents"' in html
+    for r in DOCS_RESULTS:
+        assert r["id"] in html
+
+
+def test_documents_without_corpus(client):
+    saved = app_main.STATE.get("docs")
+    app_main.STATE["docs"] = None
+    try:
+        assert "Corpus not found" in client.get("/documents").text
+        assert client.post("/api/documents/ask", json={"question": "What is the capital of France?"}).status_code == 503
+    finally:
+        app_main.STATE["docs"] = saved
+
+
+@needs_corpus
+@pytest.mark.parametrize("r", DOCS_RESULTS, ids=[r["id"] for r in DOCS_RESULTS])
+def test_documents_ask_matches_stored_results(client, r):
+    body = client.post("/api/documents/ask", json={"question": r["question"]}).json()
+    assert body["answer"] == r["rule_answer"]
+    assert body["citation"] == r["rule_citation"]
+    cited = [e for e in body["evidence"] if e["cited"]]
+    assert len(cited) == 1 and cited[0]["chunk_id"] == r["rule_citation"]
+
+
+@needs_corpus
+def test_documents_subgraph_shape(client):
+    body = client.post("/api/documents/ask", json={"question": "What is the capital of France?"}).json()
+    graph = body["subgraph"]
+    by_layer = {}
+    for n in graph["nodes"]:
+        by_layer.setdefault(n["layer"], set()).add(n["type"])
+    assert by_layer == {0: {"Document"}, 1: {"Chunk"}, 2: {"Entity"}}
+    highlighted = {n["label"] for n in graph["nodes"] if n["highlight"]}
+    assert {"France#1", "Paris"} <= highlighted
+    ids = {n["id"] for n in graph["nodes"]}
+    assert all(e["source"] in ids and e["target"] in ids for e in graph["edges"])
+
+
+@needs_corpus
+def test_documents_unknown_question(client):
+    body = client.post("/api/documents/ask", json={"question": "Who is the president of France?"}).json()
+    assert body["known"] is False and body["citation"] is None and body["subgraph"] is None
+
+
+@needs_corpus
+def test_documents_chunk(client):
+    assert client.get("/api/documents/chunk/France%231").json()["doc"] == "France"
+    assert client.get("/api/documents/chunk/Nowhere%230").status_code == 404
