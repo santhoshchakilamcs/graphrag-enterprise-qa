@@ -1,0 +1,475 @@
+Active Retrieval Augmented Generation
+arXiv: 2305.06983
+Authors: Zhengbao Jiang, Frank F. Xu, Luyu Gao, Zhiqing Sun, Qian Liu, Jane Dwivedi-Yu, Yiming Yang, Jamie Callan, Graham Neubig
+Year: 2023
+License: arXiv non-exclusive-distrib 1.0
+
+## Abstract
+Despite the remarkable ability of large language models (LMs) to comprehend and generate language, they have a tendency to hallucinate and create factually inaccurate output.
+Augmenting LMs by retrieving information from external knowledge resources is one promising solution.
+Most existing retrieval augmented LMs employ a retrieve-and-generate setup that only retrieves information once based on the input.
+This is limiting, however, in more general scenarios involving generation of long texts, where continually gathering information throughout generation is essential.
+In this work, we provide a generalized view of active retrieval augmented generation , methods that actively decide when and what to retrieve across the course of the generation.
+We propose F orward- L ooking A ctive RE trieval augmented generation ( FLARE ), a generic method which iteratively uses a prediction of the upcoming sentence to anticipate future content, which is then utilized as a query to retrieve relevant documents to regenerate the sentence if it contains low-confidence tokens.
+We test FLARE along with baselines comprehensively over 4 long-form knowledge-intensive generation tasks/datasets.
+FLARE achieves superior or competitive performance on all tasks, demonstrating the effectiveness of our method. 1 1 1 Code and datasets are available at https://github.com/jzbjyb/FLARE .
+
+## 1 Introduction
+Generative language models (LMs) Brown et al. ( 2020 ); Ouyang et al. ( 2022 ); OpenAI ( 2023 ); Chowdhery et al. ( 2022 ); Zhang et al. ( 2022 ); Touvron et al. ( 2023 ); Zhao et al. ( 2023 ) have become a foundational component in natural language processing (NLP) systems with their remarkable abilities.
+Although LMs have memorized some world knowledge during training Petroni et al. ( 2019 ); Roberts et al. ( 2020 ); Jiang et al. ( 2020 ) , they still tend to hallucinate and create imaginary content Maynez et al. ( 2020 ); Zhou et al. ( 2021 ) .
+Augmenting LMs with retrieval components that look up relevant information from external knowledge resources is a promising direction to address hallucination Khandelwal et al. ( 2020 ); Izacard et al. ( 2022 ) . Retrieval augmented LMs commonly use a retrieve-and-generate setup where they retrieve documents based on the user’s input, and then generate a complete answer conditioning on the retrieved documents Chen et al. ( 2017 ); Guu et al. ( 2020 ); Lewis et al. ( 2020 ); Izacard and Grave ( 2021 ); Sachan et al. ( 2021 ); Lee et al. ( 2021 ); Jiang et al. ( 2022 ); Izacard et al. ( 2022 ); Nakano et al. ( 2021 ); Qian et al. ( 2023 ); Lazaridou et al. ( 2022 ); Shi et al. ( 2023 ) .
+These single-time retrieval augmented LMs outperform purely parametric LMs, particularly for short-form knowledge-intensive generation tasks such as factoid question answering (QA) Kwiatkowski et al. ( 2019 ); Joshi et al. ( 2017 ) , where the information needs are clear in the user’s input, and it is sufficient to retrieve relevant knowledge once solely based on the input . Increasingly powerful large LMs have also demonstrated abilities in more complex tasks that involve generating long-form output, such as long-form QA Fan et al. ( 2019 ); Stelmakh et al. ( 2022 ) , open-domain summarization Cohen et al. ( 2021 ); Hayashi et al. ( 2021 ); Giorgi et al. ( 2022 ) , and (chain-of-thought; CoT) reasoning Wei et al. ( 2022 ); Ho et al. ( 2020 ); Geva et al. ( 2021 ); Hendrycks et al. ( 2020 ) .
+In contrast to short-form generation, long-form generation presents complex information needs that are not always evident from the input alone . Similar to how humans gradually gather information as we create content such as papers, essays, or books, long-form generation with LMs would require gathering multiple pieces of knowledge throughout the generation process .
+For example, to generate a summary about a particular topic, the initial retrieval based on the topic name (e.g., Joe Biden) may not cover all aspects and details.
+It is crucial to retrieve extra information as needed during generation, such as when generating a certain aspect (e.g., Joe Biden’s education history) or a specific detail (e.g., the date of Joe Biden’s presidential campaign announcement). Several attempts have been made to retrieve multiple times throughout generation.
+These attempts include methods that passively use the past context to retrieve additional information at a fixed interval Khandelwal et al. ( 2020 ); Borgeaud et al. ( 2022 ); Ram et al. ( 2023 ); Trivedi et al. ( 2022 ) which might not accurately reflect what LMs intend to generate in the future or retrieve at inappropriate points.
+Some works in multihop QA decompose the full question into sub-questions, each of which is used to retrieve extra information Press et al. ( 2022 ); Yao et al. ( 2022 ); Khot et al. ( 2022 ); Khattab et al. ( 2022 ) . We ask the following question: can we create a simple and generic retrieval augmented LM that actively decides when and what to retrieve throughout the generation process, and are applicable to a variety of long-form generation tasks?
+We provide a generalized view of active retrieval augmented generation.
+Our hypothesis regarding when to retrieve is that LMs should retrieve information only when they lack the required knowledge to avoid unnecessary or inappropriate retrieval that occurs in passive retrieval augmented LMs Khandelwal et al. ( 2020 ); Borgeaud et al. ( 2022 ); Ram et al. ( 2023 ); Trivedi et al. ( 2022 ) .
+Given the observation that large LMs tend to be well-calibrated and low probability/confidence often indicates a lack of knowledge Kadavath et al. ( 2022 ) , we adopt an active retrieval strategy that only retrieves when LMs generate low-probability tokens.
+When deciding what to retrieve , it is important to consider what LMs intend to generate in the future, as the goal of active retrieval is to benefit future generations.
+Therefore, we propose anticipating the future by generating a temporary next sentence, using it as a query to retrieve relevant documents, and then regenerating the next sentence conditioning on the retrieved documents.
+Combining the two aspects, we propose F orward- L ooking A ctive RE trieval augmented generation ( FLARE ), as illustrated in Figure 1 .
+FLARE iteratively generates a temporary next sentence , use it as the query to retrieve relevant documents if it contains low-probability tokens and regenerate the next sentence until reaches the end. FLARE is applicable to any existing LMs at inference time without additional training.
+Considering the impressive performance achieved by GPT-3.5 Ouyang et al. ( 2022 ) on a variety of tasks, we examine the effectiveness of our methods on text-davinci-003 .
+We evaluate FLARE on 4 diverse tasks/datasets involving generating long outputs, including multihop QA (2WikiMultihopQA), commonsense reasoning (StrategyQA), long-form QA (ASQA), and open-domain summarization (WikiAsp) Ho et al. ( 2020 ); Geva et al. ( 2021 ); Stelmakh et al. ( 2022 ); Hayashi et al. ( 2021 ) .
+Over all tasks, FLARE achieves superior or competitive performance compared to single-time and multi-time retrieval baselines, demonstrating the effectiveness and generalizability of our method. [FIGURE] Figure 1: An illustration of forward-looking active retrieval augmented generation (FLARE). Starting with the user input 𝒙 \bm{x} and initial retrieval results 𝒟 𝒙 \mathcal{D}_{\bm{x}} , FLARE iteratively generates a temporary next sentence (shown in gray italic ) and check whether it contains low-probability tokens (indicated with underline ). If so (step 2 and 3), the system retrieves relevant documents and regenerates the sentence.
+
+## 2 Retrieval Augmented Generation
+We formally define single-time retrieval augmented generation and propose the framework of active retrieval augmented generation. Given a user input 𝒙 \bm{x} and a document corpus 𝒟 = { 𝒅 i } i = 1 | 𝒟 | \mathcal{D}=\{\bm{d}_{i}\}_{i=1}^{|\mathcal{D}|} (such as all Wikipedia articles), the goal of retrieval augmented LMs is to generate the answer 𝒚 = [ 𝒔 1 , 𝒔 2 , … , 𝒔 m ] = [ w 1 , w 2 , … , w n ] \bm{y}=[\bm{s}_{1},\bm{s}_{2},...,\bm{s}_{m}]=[w_{1},w_{2},...,w_{n}] containing m m sentences or n n tokens leveraging information retrieved from the corpus. In retrieval augmented LM, the LM typically pairs with a retriever that can retrieve a list of documents 𝒟 𝒒 = ret ​ ( 𝒒 ) \mathcal{D}_{\bm{q}}=\text{ret}(\bm{q}) for a query 𝒒 \bm{q} ; the LM conditions on both the user input 𝒙 \bm{x} and retrieved documents 𝒟 𝒒 \mathcal{D}_{\bm{q}} to generate the answer.
+Since we focus on examining various methods of determining when and what to retrieve, we follow existing methods Ram et al. ( 2023 ); Trivedi et al. ( 2022 ) to prepend the retrieved documents before the user input to aid future generation for both baselines and our method for fair comparisons: 𝒚 = LM ​ ( [ 𝒟 𝒒 , 𝒙 ] ) \bm{y}=\text{LM}([\mathcal{D}_{\bm{q}},\bm{x}]) , where [ ⋅ , ⋅ ] [\cdot,\cdot] is concatenation following the specified order. The most common choice is to directly use the user input as the query for retrieval and generate the complete answer at once 𝒚 = LM ​ ( [ 𝒟 𝒙 , 𝒙 ] ) \bm{y}=\text{LM}([\mathcal{D}_{\bm{x}},\bm{x}]) . To aid long-form generation with retrieval, we propose active retrieval augmented generation.
+It is a generic framework that actively decides when and what to retrieve through the generation process, resulting in the interleaving of retrieval and generation.
+Formally, at step t ​ ( t ≥ 1 ) t(t\geq 1) , the retrieval query 𝒒 t \bm{q}_{t} is formulated based on both the user input 𝒙 \bm{x} and previously generated output 𝒚 < t = [ 𝒚 0 , … , 𝒚 t − 1 ] \bm{y}_{<t}=[\bm{y}_{0},...,\bm{y}_{t-1}] : where qry ​ ( ⋅ ) \text{qry}(\cdot) is the query formulation function.
+At the beginning ( t = 1 t=1 ), the previous generation is empty ( 𝒚 < 1 = ∅ \bm{y}_{<1}=\emptyset ), and the user input is used as the initial query ( 𝒒 1 = 𝒙 \bm{q}_{1}=\bm{x} ).
+Given retrieved documents 𝒟 𝒒 t \mathcal{D}_{\bm{q}_{t}} , LMs continually generate the answer until the next retrieval is triggered or reaches the end: where 𝒚 t \bm{y}_{t} represents the generated tokens at the current step t t , and the input to LMs is the concatenation of the retrieved documents 𝒟 𝒒 t \mathcal{D}_{\bm{q}_{t}} , the user input 𝒙 \bm{x} , and the previous generation 𝒚 < t \bm{y}_{<t} .
+We discard previously retrieved documents ∪ t ′ < t 𝒟 𝒒 t ′ \cup_{t^{\prime}<t}\mathcal{D}_{\bm{q}_{t^{\prime}}} and only use the retrieved documents from the current step to condition the next generation to prevent reaching the input length limit of LMs. [TABLE] 𝒒 t = qry ​ ( 𝒙 , 𝒚 < t ) , \bm{q}_{t}=\text{qry}(\bm{x},\bm{y}_{<t}), [TABLE] 𝒚 t = LM ​ ( [ 𝒟 𝒒 t , 𝒙 , 𝒚 < t ] ) , \bm{y}_{t}=\text{LM}([\mathcal{D}_{\bm{q}_{t}},\bm{x},\bm{y}_{<t}]),
+
+## 3 FLARE: Forward-Looking Active REtrieval Augmented Generation
+Our intuition is that (1) LMs should only retrieve information when they do not have the necessary knowledge to avoid unnecessary or inappropriate retrieval, and (2) the retrieval queries should reflect the intents of future generations.
+We propose two forward-looking active retrieval augmented generation (FLARE) methods to implement the active retrieval augmented generation framework.
+The first method prompts the LM to generate retrieval queries when necessary while generating the answer using retrieval-encouraging instructions, denoted as FLARE instruct {}_{\text{instruct}} .
+The second method directly uses the LM’s generation as search queries, denoted as FLARE direct {}_{\text{direct}} , which iteratively generates the next sentence to gain insight into the future topic, and if uncertain tokens are present, retrieves relevant documents to regenerate the next sentence. Inspired by Toolformer Schick et al. ( 2023 ) , a straightforward way of expressing information needs for retrieval is to generate “[Search(query)]” when additional information is needed Schick et al. ( 2023 ) , e.g., “The colors on the flag of Ghana have the following meanings. Red is for [Search(Ghana flag red meaning)] the blood of martyrs, …”
+When working with GPT-3.5 models that offer only API access, we elicit such behavior by few-shot prompting Brown et al. ( 2020 ) . Specifically, for a downstream task, we place the search-related instruction and exemplars at the beginning as skill 1, followed by the instruction and exemplars of the downstream task as skill 2.
+Given a test case, we ask LMs to combine skills 1 and 2 to generate search queries while performing the task.
+The structure of the prompt is shown in Prompt 3.1 , and full details can be found in Prompt D.3 . As shown in Figure 2 , when the LM generates “[Search(query)]” (shown in gray italic ), we stop the generation and use the query terms to retrieve relevant documents, which are prepended before the user input to aid future generation until the next search query is generated or reaches the end.
+Additional implementation details are included in Appendix A . Since we cannot fine-tune black-box LMs, we found queries generated by FLARE instruct {}_{\text{instruct}} through retrieval instructions might not be reliable.
+Therefore, we propose a more direct way of forward-looking active retrieval that uses the next sentence to decide when and what to retrieve. As shown in Figure 1 , at step t t , we first generate a temporary next sentence 𝒔 ^ t = LM ​ ( [ 𝒙 , 𝒚 < t ] ) \hat{\bm{s}}_{t}=\text{LM}([\bm{x},\bm{y}_{<t}]) without conditioning on retrieved documents.
+Then we decide whether to trigger retrieval and formulate queries based on 𝒔 ^ t \hat{\bm{s}}_{t} .
+If the LM is confident about 𝒔 ^ t \hat{\bm{s}}_{t} , we accept it without retrieving additional information; if not, we use 𝒔 ^ t \hat{\bm{s}}_{t} to formulate search queries 𝒒 t \bm{q}_{t} to retrieve relevant documents, and then regenerate the next sentence 𝒔 t \bm{s}_{t} .
+The reason we utilize sentences as the basis of our iteration is due to their significance as semantic units that are neither too short nor too lengthy like phrases and paragraphs.
+However, our approach can also utilize phrases or paragraphs as the basis. Since LMs tend to be well-calibrated that low probability/confidence often indicates a lack of knowledge Jiang et al. ( 2021 ); Kadavath et al. ( 2022 ); Varshney et al. ( 2022 ) , we actively trigger retrieval if any token of 𝒔 ^ t \hat{\bm{s}}_{t} has a probability lower than a threshold θ ∈ [ 0 , 1 ] \theta\in[0,1] . θ = 0 \theta=0 means retrieval is never triggered, while θ = 1 \theta=1 triggers retrieval every sentence. where the query 𝒒 t \bm{q}_{t} is formulated based on 𝒔 ^ t \hat{\bm{s}}_{t} . One way to perform retrieval is to directly use the next sentence 𝒔 ^ t \hat{\bm{s}}_{t} as the query 𝒒 t \bm{q}_{t} .
+This shares a similar spirit with methods that use generated hypothetical titles or paragraphs from LMs as retrieval queries or evidences Gao et al. ( 2022 ); Sun et al. ( 2022 ); Yu et al. ( 2022 ); Mao et al. ( 2021 ) .
+We generalize such techniques to long-form generation where active information access is essential. We found retrieving with the next sentence achieves significantly better results than with the previous context, as shown later in subsection 6.2 .
+However, it has a risk of perpetuating errors contained in it.
+For example, if the LM produces the sentence “Joe Biden attended the University of Pennsylvania” instead of the correct fact that he attended the University of Delaware, using this erroneous sentence as a query might retrieve misleading information.
+We propose two simple methods to overcome this issue as illustrated in Figure 3 . The first method masks out low-confidence tokens in 𝒔 ^ t \hat{\bm{s}}_{t} with probabilities below a threshold β ∈ [ 0 , 1 ] \beta\in[0,1] , where a higher β \beta results in more aggressive masking.
+This removes potential distractions from the sentence to improve retrieval accuracy. Another method is to generate explicit questions that target the low-confident span in 𝒔 ^ t \hat{\bm{s}}_{t} .
+For example, if the LM is uncertain about “the University of Pennsylvania”, a question like “Which university did Joe Biden attend?” can help retrieve relevant information.
+Self-ask Press et al. ( 2022 ) achieved this by manually inserting follow-up questions into downstream task exemplars as shown later in Prompt D.2 , which requires task-specific annotation efforts.
+Instead, we developed a universal approach that generates questions for low-confidence spans without additional annotation.
+Specifically, We first extract all spans from 𝒔 ^ t \hat{\bm{s}}_{t} with probabilities below β \beta .
+For each extracted span 𝒛 \bm{z} , we prompt gpt-3.5-turbo to generate a question 𝒒 t , 𝒛 \bm{q}_{t,\bm{z}} that can be answered with the span: We retrieve using each generated question and interleave the returned documents into a single ranking list to aid future generations.
+In summary, queries 𝒒 t \bm{q}_{t} are formulated based on 𝒔 ^ t \hat{\bm{s}}_{t} as follows: We validate our method on one of the most advanced GPT-3.5 LMs text-davinci-003 by iteratively querying their API. 2 2 2 https://api.openai.com/v1/completions April 23. Since we focus on the integration of retrieval and generation, we use off-the-shelf retrievers that take queries as inputs and return a list of relevant documents.
+For datasets that mainly rely on knowledge from Wikipedia, we use the Wikipedia dump from Karpukhin et al. ( 2020 ) and employ BM25 Robertson and Zaragoza ( 2009 ) as the retriever.
+For datasets that rely on knowledge from the open web, we use the Bing search engine as our retriever. 3 3 3 https://www.microsoft.com/en-us/bing/apis/bing-web-search-api Multiple retrieved documents are linearized according to their ranking and then added to the beginning of the user input using Prompt D.1 . Other implementation details such as sentence tokenization and efficiency are included Appendix A . [TABLE] 𝒚 t = { 𝒔 ^ t if all tokens of ​ 𝒔 ^ t ​ have probs ≥ θ 𝒔 t = LM ​ ( [ 𝒟 𝒒 t , 𝒙 , 𝒚 < t ] ) otherwise \bm{y}_{t}=\begin{cases}\hat{\bm{s}}_{t}\quad\quad\text{if all tokens of }\hat{\bm{s}}_{t}\text{ have probs}\geq\theta\\
+\bm{s}_{t}=\text{LM}([\mathcal{D}_{\bm{q}_{t}},\bm{x},\bm{y}_{<t}])\quad\quad\text{otherwise}\end{cases} [TABLE] 𝒒 t = { ∅ if all tokens of ​ 𝒔 ^ t ​ have probs ≥ θ mask ​ ( 𝒔 ^ t ) ​ or qgen ​ ( 𝒔 ^ t ) otherwise \bm{q}_{t}=\begin{cases}\emptyset\quad\quad\text{if all tokens of }\hat{\bm{s}}_{t}\text{ have probs}\geq\theta\\
+\text{mask}(\hat{\bm{s}}_{t})\text{ or }\text{qgen}(\hat{\bm{s}}_{t})\quad\quad\text{otherwise}\end{cases} [FIGURE] Figure 2: An illustration of forward-looking active retrieval augmented generation with retrieval instructions (FLARE instruct {}_{\text{instruct}} ). It iteratively generates search queries (shown in gray italic ) to retrieve relevant information to aid future generations. [FIGURE] Figure 3: Implicit and explicit query formulation. Tokens with low probabilities are marked with underlines .
+
+## 4 Multi-time Retrieval Baselines
+Existing passive multi-time retrieval augmented LMs can also be formulated using our framework ( subsection 2.3 ).
+In this section, we formally introduce three baseline categories based on when and what to retrieve.
+These baselines are not exact reproductions of the corresponding paper because many design choices differ which makes direct comparisons impossible.
+We implemented them using the same settings, with the only variation being when and what to retrieve. approaches trigger retrieval every l l tokens, where l l represents the window size. Generated tokens from the previous window are used as the query: Some existing methods in this category are RETRO Borgeaud et al. ( 2022 ) , IC-RALM Ram et al. ( 2023 ) , which retrieve every few tokens, and KNN-LM Khandelwal et al. ( 2020 ) , which retrieves every token. 4 4 4 Since KNN-LM uses the contextualized representation corresponding to the current decoding position to retrieve relevant information which encodes all previous tokens. Strictly speaking, 𝒒 t \bm{q}_{t} should be 𝒚 < t \bm{y}_{<t} . We follow Ram et al. ( 2023 ) to use a window size of l = 16 l=16 . approaches trigger retrieval every sentence and use the previous sentence as the query, and IRCoT Trivedi et al. ( 2022 ) belongs to this category: approaches manually annotated task-specific exemplars to guide LMs to generate decomposed sub-questions while producing outputs.
+For example, self-ask Press et al. ( 2022 ) , a method in this category, manually inserts sub-questions in exemplars using Prompt D.2 .
+For the test case, retrieval is triggered dynamically whenever the model generates a sub-question. The aforementioned approaches can retrieve additional information while generating.
+However, they have notable drawbacks: (1) Using previously generated tokens as queries might not reflect what LMs intend to generate in the future. (2) Retrieving information at a fixed interval can be inefficient because it might occur at inappropriate points. (3) Question decomposition approaches require task-specific prompt engineering, which restricts their generalizability in new tasks. [TABLE] 𝒒 t \displaystyle\bm{q}_{t} | = 𝒚 t − 1 ( t ≥ 2 ) , \displaystyle=\bm{y}_{t-1}\quad(t\geq 2), | 𝒚 t \displaystyle\bm{y}_{t} | = [ w ( t − 1 ) ​ l + 1 , … , w t ​ l ] . \displaystyle=[w_{(t-1)l+1},...,w_{tl}]. [TABLE] 𝒒 t \displaystyle\bm{q}_{t} | = 𝒚 t − 1 ( t ≥ 2 ) , \displaystyle=\bm{y}_{t-1}\quad(t\geq 2), | 𝒚 t \displaystyle\bm{y}_{t} | = 𝒔 t . \displaystyle=\bm{s}_{t}.
+
+## 5 Experimental Setup
+We evaluate the effectiveness of FLARE on 4 diverse knowledge-intensive tasks using few-shot in-context learning Radford et al. ( 2019 ); Brown et al. ( 2020 ); Liu et al. ( 2023 ) .
+We follow previous works Trivedi et al. ( 2022 ) to sub-sample at most 500 examples from each dataset due to the cost of running experiments.
+Datasets, metrics, and settings are summarized in Table 7 of Appendix B .
+The hyperparameters of FLARE are selected based on the development set and listed in Table 9 .
+FLARE refers to FLARE direct {}_{\text{direct}} if not specifically stated. The goal of multihop QA is to answer complex questions through information retrieval and reasoning.
+We use 2WikiMultihopQA Ho et al. ( 2020 ) which contains 2-hop complex questions sourced from Wikipedia articles that require composition, comparison, or inference, e.g., “Why did the founder of Versus die?”
+We follow Wang et al. ( 2022 ) to generate both the chain-of-thought and the final answer.
+Experimental setting details are included in Appendix B . We use regular expressions to extract the final answer from the output and compare it with the reference answer using exact match (EM), and token-level F 1 , precision, and recall. Commonsense reasoning requires world and commonsense knowledge to generate answers.
+We use StrategyQA Geva et al. ( 2021 ) which is a collection of crowdsourced yes/no questions, e.g., “Would a pear sink in water?”
+We follow Wei et al. ( 2022 ) to generate both the chain-of-thought and the final yes/no answer.
+Details are included in Appendix B . We extract the final answer and match it against the gold answer using exact match. Long-form QA aims to generate comprehensive answers to questions seeking complex information Fan et al. ( 2019 ); Stelmakh et al. ( 2022 ) .
+We use ASQA Stelmakh et al. ( 2022 ) as our testbed where inputs are ambiguous questions with multiple interpretations, and outputs should cover all of them.
+For example, “Where do the Philadelphia Eagles play their home games?” could be asking about the city, sports complex, or stadium.
+We found in many cases it is challenging even for humans to identify which aspect of the question is ambiguous.
+Therefore, we created another setting (ASQA-hint) where we provide a brief hint to guide LMs to stay on track when generating answers.
+The hint for the above case is “This question is ambiguous in terms of which specific location or venue is being referred to.”
+Experimental setting details are included in Appendix B . We use metrics from Stelmakh et al. ( 2022 ) , including EM, RoBERTa-based QA score (Disambig-F 1 ), ROUGE Lin ( 2004 ) , and an overall score combining Disambig-F 1 and ROUGE (DR). The goal of open-domain summarization is to generate a comprehensive summary about a topic by gathering information from open web Giorgi et al. ( 2022 ) .
+We use WikiAsp Hayashi et al. ( 2021 ) which aims to generate aspect-based summaries about entities from 20 domains in Wikipedia, e.g., “Generate a summary about Echo School (Oregon) including the following aspects: academics, history.”
+Experimental setting details are included in Appendix B . Metrics include ROUGE, named entity-based F 1 , and UniEval Zhong et al. ( 2022 ) which measures factual consistency. [FIGURE] Figure 4: Comparision between FLARE and baselines across all tasks/datasets. We report the primary metric for each dataset: EM for 2WikiMultihopQA, StrategyQA, and ASQA, and UniEval for WikiAsp.
+
+## 6 Experimental Results
+We first report overall results across 4 tasks/datasets and compare the performance of FLARE with all the baselines introduced in section 4 .
+We then run ablation experiments to study the efficacy of various design choices of our method. The overall performance of FLARE and baseline across all tasks/datasets are reported in Figure 4 .
+FLARE outperforms all baseline on all tasks/datasets, indicating that FLARE is a generic method that can effectively retrieve additional information throughout the generation. Among various tasks, multihop QA shows the most significant improvement.
+This is largely due to the task’s clear definition and specific objective of producing the final answer through a 2-hop reasoning process, which makes it easier for LMs to generate on-topic output.
+In contrast, ASQA and WikiAsp are more open-ended, which increases the difficulty of both generation and evaluation.
+The improvement on ASQA-hint is larger than that of ASQA because identifying ambiguous aspects is challenging even for humans in many cases, and providing a generic hint helps LMs to stay on topic. The performance of all baselines on 2WikiMultihopQA are reported in Table 1 .
+FLARE outperforms all baselines by a large margin, which confirms that forward-looking active retrieval is highly effective.
+Most multi-time retrieval augmented approaches outperform single-time retrieval but with different margins.
+The improvement of retrieving using the previous sentence is relatively small which we hypothesize is mainly because the previous sentence often describes entities or relations different from those in the next sentence in 2WikiMultihopQA.
+While the previous-window approach might use the first half of a sentence to retrieve information potentially helpful for generating the second half.
+Among all baselines, the question decomposition approach Press et al. ( 2022 ) achieves the best performance. which is not surprising since the in-context exemplars manually annotated with decomposed sub-questions (Prompt D.2 ) guide LMs to generate sub-questions that align with the topic/intent of future generations.
+FLARE outperforms this baseline, indicating that manual exemplar annotation is not necessary for effective future-aware retrieval.
+The gap between FLARE instruct {}_{\text{instruct}} and question decomposition is large, indicating that teaching LMs to generate search queries using task-generic retrieval instructions and exemplars is challenging. We report all metrics for the other datasets in Table 2 .
+FLARE outperforms baselines with respect to all metrics.
+Retrieval using the previous window underperforms single-time retrieval on ASQA, which we hypothesize is because the previous window does not accurately reflect future intent.
+Since we focus on evaluating factuality, metrics with an emphasis on factual content (such as EM, Disambig-F 1 , UniEval) are more reliable than metrics computed over all tokens (ROUGE-L). We first validate that forward-looking retrieval is more effective than past-context-based retrieval.
+We run ablation experiments on 2WikiMultihopQA and ASQA-hint comparing retrieval using the previous versus the next sentence.
+Specifically, both methods retrieve every sentence and directly use the complete previous/next sentence as queries.
+As shown in Table 3 , using the next sentence to retrieve is clearly better than using the previous sentence, confirming our hypothesis. We also run previous-window approaches using different numbers of past tokens as queries.
+As shown in Table 4 , using too many tokens ( > 32 >32 ) in the past hurts the performance, further confirming our hypothesis that previous context might not be relevant to intent of future generations. Next, we investigate how active retrieval threshold θ \theta affects performance.
+To alter our method from not retrieving to retrieving every sentence, we adjust the confidence threshold θ \theta that determines when to trigger retrieval from 0 to 1.
+We then calculate the proportion of steps/sentences where retrieval is activated, and present the performance based on it.
+As shown in Figure 5 , on 2WikiMultihopQA, the performance plateaus when the retrieval percentage exceeds 60%, indicating that retrieval when LMs are confident is not necessary.
+On StrategyQA, the performance drops when the retrieval percentage exceeds 50%, indicating that unnecessary retrieval can introduce noise and impede the original generation process.
+We found triggering retrieval for 40%-80% of sentences usually leads to a good performance across tasks/datasets. We study implicit query formation by masking and explicit query formulation through question generation.
+In Table 5 , we compare the performance of FLARE with different masking thresholds β \beta .
+Retrieving directly with the complete sentence ( β = 0 \beta=0 ) is worse than masking tokens with low probabilities, confirming our hypothesis that low-confidence erroneous tokens can distract retrievers.
+We compare implicit and explicit query formulation methods in Table 6 .
+Performances of both methods are similar, indicating that both methods can effectively reflect information needs. [TABLE] Methods | EM | F 1 | Prec. | Rec. | No retrieval | 28.2 | 36.8 | 36.5 | 38.6 | Single-time retrieval | 39.4 | 48.8 | 48.6 | 51.5 | Multi-time retrieval | Previous-window | 43.2 | 52.3 | 51.7 | 54.5 | Previous-sentence | 39.0 | 49.2 | 48.9 | 51.8 | Question decomposition | 47.8 | 56.4 | 56.1 | 58.6 | FLARE instruct {}_{\text{instruct}} (ours) | 42.4 | 49.8 | 49.1 | 52.5 | FLARE direct {}_{\text{direct}} (ours) | 51.0 | 59.7 | 59.1 | 62.6 [TABLE] Datasets | StrategyQA | ASQA | ASQA-hint | WikiAsp | Metrics | EM | EM | D-F 1 | R-L | DR | EM | D-F 1 | R-L | DR | UniEval | E-F 1 | R-L | No retrieval | 72.9 | 33.8 | 24.2 | 33.3 | 28.4 | 40.1 | 32.5 | 36.4 | 34.4 | 47.1 | 14.1 | 26.4 | Single-time retrieval | 68.6 | 40.0 | 27.1 | 34.0 | 30.4 | 43.2 | 34.8 | 37.4 | 36.0 | 52.4 | 17.4 | 26.9 | Multi-time retrieval | Previous-window | 71.2 | 39.9 | 27.0 | 34.3 | 30.4 | 43.7 | 35.7 | 37.5 | 36.6 | 51.8 | 18.1 | 27.3 | Previous-sentence | 71.0 | 39.9 | 27.9 | 34.3 | 30.9 | 44.7 | 35.9 | 37.5 | 36.7 | 52.6 | 17.8 | 27.2 | FLARE (ours) | 77.3 | 41.3 | 28.2 | 34.3 | 31.1 | 46.2 | 36.7 | 37.7 | 37.2 | 53.4 | 18.9 | 27.6 [TABLE] 2WikiMultihopQA | ASQA-hint | EM | F 1 | Prec. | Rec. | EM | D-F 1 | R-L | DR | Previous | 39.0 | 49.2 | 48.9 | 51.8 | 42.5 | 34.1 | 36.9 | 35.5 | Next | 48.8 | 57.6 | 57.1 | 60.5 | 45.9 | 35.7 | 37.5 | 36.6 [TABLE] #Tokens | EM | F 1 | Prec. | Rec. | 16 | 43.2 | 52.3 | 51.7 | 54.5 | 32 | 43.6 | 52.4 | 52.0 | 55.0 | 48 | 40.0 | 49.3 | 49.0 | 52.0 | All | 39.0 | 48.5 | 48.2 | 51.1 [TABLE] β \beta | EM | F 1 | Prec. | Rec. | 0.0 | 0.488 | 0.576 | 0.571 | 0.605 | 0.2 | 0.498 | 0.588 | 0.582 | 0.616 | 0.4 | 0.510 | 0.597 | 0.591 | 0.627 | 0.6 | 0.506 | 0.593 | 0.586 | 0.622 [TABLE] ASQA-hint | WikiAsp | EM | D-F 1 | R-L | DR | UniEval | E-F 1 | R-L | Implicit | 45.7 | 36.9 | 37.7 | 37.3 | 53.4 | 18.8 | 27.7 | Explicit | 46.2 | 36.7 | 37.7 | 37.2 | 53.4 | 18.9 | 27.6 [FIGURE] Table 1: FLARE and baselines on 2WikiMultihopQA. Previous-window Borgeaud et al. ( 2022 ); Ram et al. ( 2023 ) , previous-sentence Trivedi et al. ( 2022 ) , and question decomposition Press et al. ( 2022 ); Yao et al. ( 2022 ) methods are reimplemented for fair comparisons. [FIGURE] Table 2: Comparison between FLARE and baselines on StrategyQA, ASQA, ASQA-hint, and WikiAsp. D-F 1 is Disambig-F 1 , R-L is ROUGE-L, and E-F 1 is named entity-based F 1 . [FIGURE] Table 3: A head-to-head comparison between using the previous sentence and the next sentence for retrieval. [FIGURE] Table 4: Previous-window approaches using different numbers of tokens as queries. [FIGURE] Figure 5: Performance (EM) of FLARE with respect to the percentage of steps/sentences with retrieval on 2WikiMultihopQA and StrategyQA. [FIGURE] Table 5: Performance of FLARE with respect to the masking threshold β \beta on 2WikiMultihopQA. [FIGURE] Table 6: A comparison between implicit and explicit query formulation methods in FLARE.
+
+## 7 Related Work
+We refer to subsection 2.2 and section 4 for extensively discussion on single-time and multi-time retrieval augmented LMs, which is the most relevant area to this paper. Iterative retrieval and refinement has been studied in both text and code generation tasks Peng et al. ( 2023 ); Zhang et al. ( 2023 ); Zemlyanskiy et al. ( 2022 ); Yu et al. ( 2023 ) .
+FLARE differs from these methods in the granularity of generation and retrieval strategies.
+Adaptive retrieval has been studied in single-time retrieval scenarios based on either question popularity or generation probabilities Mallen et al. ( 2022 ); Li et al. ( 2023 ) , while we focus on long-form generation requiring active information access. WebGPT Nakano et al. ( 2021 ) and WebCPM Qin et al. ( 2023 ) train LMs to interact with browser to enhance factuality using reinforcement learning or supervised training where multiple queries can be triggered before generation.
+FLARE is built on text-based retrievers but can be combined with a browser to potentially improve retrieval quality.
+
+## 8 Conclusion
+To aid long-form generation with retrieval augmentation, we propose an active retrieval augmented generation framework that decides when and what to retrieve during generation.
+We implement this framework with forward-looking active retrieval that iteratively uses the upcoming sentence to retrieve relevant information if it contains low-confidence tokens and regenerates the next sentence.
+Experimental results on 4 tasks/datasets demonstrate the effectiveness of our methods.
+Future directions include better strategies for active retrieval and developing efficient LM architectures for active information integration.
+
+## 9 Limitations
+We also conduct experiments on Wizard of Wikipedia Dinan et al. ( 2019 ) and ELI5 Fan et al. ( 2019 ) , and found that FLARE did not provide significant gains.
+Wizard of Wikipedia is a knowledge-intensive dialogue generation dataset where the output is relatively short ( ∼ \sim 20 tokens on average) so retrieving multiple disparate pieces of information might not be necessary.
+ELI5 Fan et al. ( 2019 ) is a long-form QA dataset requiring in-depth answers to open-ended questions.
+Due to issues mentioned in Krishna et al. ( 2021 ) such as difficulties of grounding generation in retrieval and evaluation, both single-time retrieval and FLARE did not provide significant gains over not using retrieval.
+From an engineering perspective, interleaving generation and retrieval with a naive implementation increases both overheads and the cost of generation.
+LMs need to be activated multiple times (once for each retrieval) and a caching-free implementation also requires recomputing the previous activation each time after retrieval.
+This issue can be potentially alleviated with special architectural designs that encode the retrieved documents 𝒟 𝒒 t \mathcal{D}_{\bm{q}_{t}} and the input/generation ( 𝒙 \bm{x} / 𝒚 < t \bm{y}_{<t} ) independently.
+
+## Acknowledgements
+This work was supported in part by a grant from the Singapore Defence Science and Technology Agency and the IBM PhD Fellowship.
+We thank Chunting Zhou, Amanda Bertsch, Uri Alon, Hiroaki Hayashi, Harsh Trivedi, Patrick Lewis, Timo Schick, Kaixin Ma, Shuyan Zhou, and Songwei Ge for their insightful discussions and help with the experiments.
+
+## Appendix A FLARE Implementation Details
+We found that LMs can effectively combine retrieval and downstream task-related skills and generate meaningful search queries while performing the task.
+However, there are two issues: (1) LMs tend to generate fewer search queries than necessary. (2) Generating excessive search queries can disrupt answer generation and adversely affect performance.
+We address these issues using two methods respectively.
+First, we increase the logit of the token “[” by 2.0 to improve the chances of LMs generating “[Search(query)]”.
+Second, whenever LMs generate a search query, we use it to retrieve relevant information, promptly remove it from the generation, and generate the next few tokens while forbidding “[” by adding a large negative value to the logit of “[”. FLARE starts with the user input 𝒙 \bm{x} as the initial query to retrieve documents to generate the first sentence 𝒔 ^ 1 = LM ​ ( [ 𝒟 𝒙 , 𝒙 ] ) \hat{\bm{s}}_{1}=\text{LM}([\mathcal{D}_{\bm{x}},\bm{x}]) to bootstrap the iterative generation process.
+For the following steps, the temporary forward-looking sentence is generated without retrieved documents. For each step t t , we generate 64 tokens which are longer than most sentences, and use NLTK sentence tokenizer 5 5 5 https://www.nltk.org/api/nltk.tokenize.PunktSentenceTokenizer.html to extract the first sentence and discard the rest. As shown in subsection 6.2 , on average retrieval is triggered for 30 % ∼ 60 % 30\%\sim 60\% of sentences depending on downstream tasks.
+In comparision, KNN-LM Khandelwal et al. ( 2020 ) retrieves every token, RETRO or IC-RALM Borgeaud et al. ( 2022 ); Ram et al. ( 2023 ) retrievers every 4 ∼ \sim 32 tokens, and IRCoT Trivedi et al. ( 2022 ) retrieves every sentence.
+Compared to single-time retrieval, however, interleaving retrieval and generation with a naive implementation indeed increases overheads, which we discuss in the limitation section ( section 9 ).
+
+## Appendix B Datasets and Settings
+Datasets, metrics, and experimental settings are summarized in Table 7 . For “Why did the founder of Versus die?”, the output we aim to generate is “The founder of Versus was Gianni Versace. Gianni Versace was shot and killed on the steps of his Miami Beach mansion on July 15, 1997. So the answer is shot.”
+We use 8 exemplars from Trivedi et al. ( 2022 ) listed in Prompt D.4 for in-context learning, BM25 as the retriever, and Wikipedia articles as the retrieval corpus.
+Similar to the observation in Trivedi et al. ( 2022 ) , we found incorporating retrieval results for exemplars improves the performance, we use the input 𝒙 \bm{x} of each exemplar to retrieve several documents and then add them using the format in Prompt D.1 .
+We found increasing the number of retrieval documents often increases performance.
+Therefore, we use the maximum number of documents that can fit within the input length limit of text-davinci-003 , which is 2 for 2WikiMultihopQA. For “Would a pear sink in water?”, the output we aim to generate is “The density of a pear is about 0.6g/cm 3 , which is less than water. Objects less dense than water float. Thus, a pear would float. So the final answer is no.”
+We use 6 exemplars from Wei et al. ( 2022 ) listed in Prompt D.5 , BM25 on the Wikipedia corpus, and 3 retrieved documents to run experiments. For “Where do the Philadelphia Eagles play their home games?”, the output we aim to generate is “We need to consider the different possible locations or venues that could be considered the home field of the Philadelphia Eagles. These include the city, the sports complex, or the stadium. Therefore, this question has 3 interpretations and the answers are: (1) The city is Philadelphia. (2) The sports complex is the South Philadelphia Sports Complex. (3) The stadium is the Lincoln Financial Field stadium.”
+For both the original setting (ASQA) and the setting with hints (ASQA-hint), we manually annotate 8 exemplars (Prompt D.6 and D.8 ), use BM25 on the Wikipedia corpus, and 3 retrieved documents to run experiments. The original WikiAsp dataset is designed for multi-document summarization and provides a list of references to systems.
+We converted it into the open-domain setting by removing the associated references and instead gathering information from the open web.
+For “Generate a summary about Echo School (Oregon) including the following aspects: academics, history.”, the output we aim to generate is “# Academics. In 2008, 91% of the school’s seniors received their high school diploma… # History. The class of 2008 was the 100th class in the school’s history.” where # is used to indicate aspects.
+We manually annotate 4 exemplars (Prompt D.10 ), and use the Bing search engine to retrieve 5 documents from the open web.
+To avoid leaking, we exclude several Wikipedia-related domains listed in Table 8 from Bing’s search results. [TABLE] Settings | 2WikiMultihopQA | StrategyQA | ASQA | WikiAsp | Ho et al. ( 2020 ) | Geva et al. ( 2021 ) | Stelmakh et al. ( 2022 ) | Hayashi et al. ( 2021 ) | Dataset statistics | Task | multihop QA | commonsense QA | long-form QA | open-domain summarization | #Examples | 500 | 229 | 500 | 500 | Evaluation settings | Metrics | EM, F 1 , Prec., Rec. | EM | EM, Disambig-F 1 , ROUGE, DR | UniEval, entity-F 1 , ROUGE | Retrieval settings | Corpus | Wikipedia | Wikipedia | Wikipedia | open web | Retriever | BM25 | BM25 | BM25 | Bing | Top-k | 2 | 3 | 3 | 5 | Prompt format | #Exemplars | 8 | 6 | 8 | 4 | Ret. for exemplars | ✓ | ✗ | ✗ | ✗ [TABLE] wikipedia.org, wikiwand.com, wiki2.org, wikimedia.org [FIGURE] Table 7: Dataset statistics and experimental settings of different tasks. [FIGURE] Table 8: Wikipedia-related domains excluded from Bing’s search results.
+
+## Appendix C Hyperparameters
+Hyperparameters of FLARE on different datasets are listed in Table 9 . [TABLE] Dataset | θ \theta | β \beta | Query formulation | Combine single- & multi-time retrieval | 2WikiMultihopQA | 0.8 | 0.4 | implicit | ✗ | StrategyQA | 0.4 | 0.4 | implicit | ✗ | ASQA & ASQA-hint | 0.8 | 0.4 | explicit | ✓ | WikiAsp | 0.8 | 0.4 | explicit | ✓ [FIGURE] Table 9: Hyperparameters of FLARE on different datasets.
+
+## Appendix D Prompts and Few-shot exemplars
+The prompt used to linearize multiple documents is shown in Prompt D.1 .
+The prompt used in self-ask Press et al. ( 2022 ) is shown in Prompt D.2 .
+Prompts and exemplars of different tasks/datasets are shown in Prompt D.3 , D.4 , D.5 , D.6 , D.8 , and D.10 , respectively.
+
+## References
+[1] Borgeaud et al. (2022) Sebastian Borgeaud, Arthur Mensch, Jordan Hoffmann, Trevor Cai, Eliza
+Rutherford, Katie Millican, George van den Driessche, Jean-Baptiste
+Lespiau, Bogdan Damoc, Aidan Clark, Diego de Las Casas, Aurelia Guy, Jacob
+Menick, Roman Ring, Tom Hennigan, Saffron Huang, Loren Maggiore, Chris Jones,
+Albin Cassirer, Andy Brock, Michela Paganini, Geoffrey Irving, Oriol Vinyals,
+Simon Osindero, Karen Simonyan, Jack W. Rae, Erich Elsen, and Laurent Sifre.
+2022. Improving language models by retrieving from trillions of tokens . In International Conference on Machine Learning, ICML 2022,
+17-23 July 2022, Baltimore, Maryland, USA , volume 162 of Proceedings
+of Machine Learning Research , pages 2206–2240. PMLR.
+[2] Brown et al. (2020) Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan,
+Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda
+Askell, Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Krueger, Tom
+Henighan, Rewon Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens
+Winter, Christopher Hesse, Mark Chen, Eric Sigler, Mateusz Litwin, Scott
+Gray, Benjamin Chess, Jack Clark, Christopher Berner, Sam McCandlish, Alec
+Radford, Ilya Sutskever, and Dario Amodei. 2020. Language models are few-shot learners . In Advances in Neural Information Processing Systems 33: Annual
+Conference on Neural Information Processing Systems 2020, NeurIPS 2020,
+December 6-12, 2020, virtual .
+[3] Chen et al. (2017) Danqi Chen, Adam Fisch, Jason Weston, and Antoine Bordes. 2017. Reading wikipedia to
+answer open-domain questions . In Proceedings of the 55th Annual Meeting of the Association
+for Computational Linguistics, ACL 2017, Vancouver, Canada, July 30 -
+August 4, Volume 1: Long Papers , pages 1870–1879. Association for
+Computational Linguistics.
+[4] Chowdhery et al. (2022) Aakanksha Chowdhery, Sharan Narang, Jacob Devlin, Maarten Bosma, Gaurav Mishra,
+Adam Roberts, Paul Barham, Hyung Won Chung, Charles Sutton, Sebastian
+Gehrmann, Parker Schuh, Kensen Shi, Sasha Tsvyashchenko, Joshua Maynez,
+Abhishek Rao, Parker Barnes, Yi Tay, Noam Shazeer, Vinodkumar Prabhakaran,
+Emily Reif, Nan Du, Ben Hutchinson, Reiner Pope, James Bradbury, Jacob
+Austin, Michael Isard, Guy Gur-Ari, Pengcheng Yin, Toju Duke, Anselm
+Levskaya, Sanjay Ghemawat, Sunipa Dev, Henryk Michalewski, Xavier Garcia,
+Vedant Misra, Kevin Robinson, Liam Fedus, Denny Zhou, Daphne Ippolito, David
+Luan, Hyeontaek Lim, Barret Zoph, Alexander Spiridonov, Ryan Sepassi, David
+Dohan, Shivani Agrawal, Mark Omernick, Andrew M. Dai,
+Thanumalayan Sankaranarayana Pillai, Marie Pellat, Aitor Lewkowycz, Erica
+Moreira, Rewon Child, Oleksandr Polozov, Katherine Lee, Zongwei Zhou, Xuezhi
+Wang, Brennan Saeta, Mark Diaz, Orhan Firat, Michele Catasta, Jason Wei,
+Kathy Meier-Hellstern, Douglas Eck, Jeff Dean, Slav Petrov, and Noah
+Fiedel. 2022. Palm: Scaling
+language modeling with pathways . CoRR , abs/2204.02311.
+[5] Cohen et al. (2021) Nachshon Cohen, Oren Kalinsky, Yftah Ziser, and Alessandro Moschitti. 2021. Wikisum:
+Coherent summarization dataset for efficient human-evaluation . In Proceedings of the 59th Annual Meeting of the Association
+for Computational Linguistics and the 11th International Joint Conference on
+Natural Language Processing, ACL/IJCNLP 2021, (Volume 2: Short Papers),
+Virtual Event, August 1-6, 2021 , pages 212–219. Association for
+Computational Linguistics.
+[6] Dinan et al. (2019) Emily Dinan, Stephen Roller, Kurt Shuster, Angela Fan, Michael Auli, and Jason
+Weston. 2019. Wizard of
+wikipedia: Knowledge-powered conversational agents . In 7th International Conference on Learning Representations,
+ICLR 2019, New Orleans, LA, USA, May 6-9, 2019 . OpenReview.net.
+[7] Fan et al. (2019) Angela Fan, Yacine Jernite, Ethan Perez, David Grangier, Jason Weston, and
+Michael Auli. 2019. ELI5: long form
+question answering . In Proceedings of the 57th Conference of the Association for
+Computational Linguistics, ACL 2019, Florence, Italy, July 28- August 2,
+2019, Volume 1: Long Papers , pages 3558–3567. Association for Computational
+Linguistics.
+[8] Gao et al. (2022) Luyu Gao, Xueguang Ma, Jimmy Lin, and Jamie Callan. 2022. Precise zero-shot
+dense retrieval without relevance labels . CoRR , abs/2212.10496.
+[9] Geva et al. (2021) Mor Geva, Daniel Khashabi, Elad Segal, Tushar Khot, Dan Roth, and Jonathan
+Berant. 2021. Did aristotle use a laptop? a question answering benchmark with
+implicit reasoning strategies. Transactions of the Association for Computational Linguistics ,
+9:346–361.
+[10] Giorgi et al. (2022) John M. Giorgi, Luca Soldaini, Bo Wang, Gary D. Bader, Kyle Lo, Lucy Lu Wang,
+and Arman Cohan. 2022. Exploring the
+challenges of open domain multi-document summarization . CoRR , abs/2212.10526.
+[11] Guu et al. (2020) Kelvin Guu, Kenton Lee, Zora Tung, Panupong Pasupat, and Ming-Wei Chang.
+2020. REALM: retrieval-augmented
+language model pre-training . CoRR , abs/2002.08909.
+[12] Hayashi et al. (2021) Hiroaki Hayashi, Prashant Budania, Peng Wang, Chris Ackerson, Raj Neervannan,
+and Graham Neubig. 2021. Wikiasp: A dataset
+for multi-domain aspect-based summarization . Trans. Assoc. Comput. Linguistics , 9:211–225.
+[13] Hendrycks et al. (2020) Dan Hendrycks, Collin Burns, Steven Basart, Andy Zou, Mantas Mazeika, Dawn
+Song, and Jacob Steinhardt. 2020. Measuring massive multitask
+language understanding . CoRR , abs/2009.03300.
+[14] Ho et al. (2020) Xanh Ho, Anh-Khoa Duong Nguyen, Saku Sugawara, and Akiko Aizawa. 2020. Constructing A multi-hop QA dataset for comprehensive evaluation of
+reasoning steps . In Proceedings of the 28th International Conference on
+Computational Linguistics, COLING 2020, Barcelona, Spain (Online), December
+8-13, 2020 , pages 6609–6625. International Committee on Computational
+Linguistics.
+[15] Izacard and Grave (2021) Gautier Izacard and Edouard Grave. 2021. Leveraging
+passage retrieval with generative models for open domain question answering . In Proceedings of the 16th Conference of the European Chapter
+of the Association for Computational Linguistics: Main Volume, EACL 2021,
+Online, April 19 - 23, 2021 , pages 874–880. Association for Computational
+Linguistics.
+[16] Izacard et al. (2022) Gautier Izacard, Patrick S. H. Lewis, Maria Lomeli, Lucas Hosseini, Fabio
+Petroni, Timo Schick, Jane Dwivedi-Yu, Armand Joulin, Sebastian Riedel, and
+Edouard Grave. 2022. Few-shot learning
+with retrieval augmented language models . CoRR , abs/2208.03299.
+[17] Jiang et al. (2021) Zhengbao Jiang, Jun Araki, Haibo Ding, and Graham Neubig. 2021. How can we know When language models know? on the calibration of language models for
+question answering . Trans. Assoc. Comput. Linguistics , 9:962–977.
+[18] Jiang et al. (2022) Zhengbao Jiang, Luyu Gao, Jun Araki, Haibo Ding, Zhiruo Wang, Jamie Callan, and
+Graham Neubig. 2022. Retrieval as
+attention: End-to-end learning of retrieval and reading within a single
+transformer . CoRR , abs/2212.02027.
+[19] Jiang et al. (2020) Zhengbao Jiang, Frank F. Xu, Jun Araki, and Graham Neubig. 2020. How can we know what
+language models know . Trans. Assoc. Comput. Linguistics , 8:423–438.
+[20] Joshi et al. (2017) Mandar Joshi, Eunsol Choi, Daniel S. Weld, and Luke Zettlemoyer. 2017. Triviaqa: A large
+scale distantly supervised challenge dataset for reading comprehension . In Proceedings of the 55th Annual Meeting of the Association
+for Computational Linguistics, ACL 2017, Vancouver, Canada, July 30 -
+August 4, Volume 1: Long Papers , pages 1601–1611. Association for
+Computational Linguistics.
+[21] Kadavath et al. (2022) Saurav Kadavath, Tom Conerly, Amanda Askell, Tom Henighan, Dawn Drain, Ethan
+Perez, Nicholas Schiefer, Zac Hatfield-Dodds, Nova DasSarma, Eli
+Tran-Johnson, Scott Johnston, Sheer El Showk, Andy Jones, Nelson Elhage,
+Tristan Hume, Anna Chen, Yuntao Bai, Sam Bowman, Stanislav Fort, Deep
+Ganguli, Danny Hernandez, Josh Jacobson, Jackson Kernion, Shauna Kravec,
+Liane Lovitt, Kamal Ndousse, Catherine Olsson, Sam Ringer, Dario Amodei, Tom
+Brown, Jack Clark, Nicholas Joseph, Ben Mann, Sam McCandlish, Chris Olah, and
+Jared Kaplan. 2022. Language models
+(mostly) know what they know . CoRR , abs/2207.05221.
+[22] Karpukhin et al. (2020) Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick S. H. Lewis, Ledell Wu,
+Sergey Edunov, Danqi Chen, and Wen-tau Yih. 2020. Dense
+passage retrieval for open-domain question answering . In Proceedings of the 2020 Conference on Empirical Methods in
+Natural Language Processing, EMNLP 2020, Online, November 16-20, 2020 ,
+pages 6769–6781. Association for Computational Linguistics.
+[23] Khandelwal et al. (2020) Urvashi Khandelwal, Omer Levy, Dan Jurafsky, Luke Zettlemoyer, and Mike Lewis.
+2020. Generalization
+through memorization: Nearest neighbor language models . In 8th International Conference on Learning Representations,
+ICLR 2020, Addis Ababa, Ethiopia, April 26-30, 2020 . OpenReview.net.
+[24] Khattab et al. (2022) Omar Khattab, Keshav Santhanam, Xiang Lisa Li, David Hall, Percy Liang,
+Christopher Potts, and Matei Zaharia. 2022. Demonstrate-search-predict: Composing retrieval and language models for
+knowledge-intensive NLP . CoRR , abs/2212.14024.
+[25] Khot et al. (2022) Tushar Khot, Harsh Trivedi, Matthew Finlayson, Yao Fu, Kyle Richardson, Peter
+Clark, and Ashish Sabharwal. 2022. Decomposed
+prompting: A modular approach for solving complex tasks . CoRR , abs/2210.02406.
+[26] Krishna et al. (2021) Kalpesh Krishna, Aurko Roy, and Mohit Iyyer. 2021. Hurdles to progress in long-form question answering. In North American Association for Computational Linguistics .
+[27] Kwiatkowski et al. (2019) Tom Kwiatkowski, Jennimaria Palomaki, Olivia Redfield, Michael Collins,
+Ankur P. Parikh, Chris Alberti, Danielle Epstein, Illia Polosukhin, Jacob
+Devlin, Kenton Lee, Kristina Toutanova, Llion Jones, Matthew Kelcey,
+Ming-Wei Chang, Andrew M. Dai, Jakob Uszkoreit, Quoc Le, and Slav Petrov.
+2019. Natural questions: a
+benchmark for question answering research . Trans. Assoc. Comput. Linguistics , 7:452–466.
+[28] Lazaridou et al. (2022) Angeliki Lazaridou, Elena Gribovskaya, Wojciech Stokowiec, and Nikolai
+Grigorev. 2022. Internet-augmented
+language models through few-shot prompting for open-domain question
+answering . CoRR , abs/2203.05115.
+[29] Lee et al. (2021) Haejun Lee, Akhil Kedia, Jongwon Lee, Ashwin Paranjape, Christopher D. Manning,
+and Kyoung-Gu Woo. 2021. You only need one model for
+open-domain question answering . CoRR , abs/2112.07381.
+[30] Lewis et al. (2020) Patrick S. H. Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir
+Karpukhin, Naman Goyal, Heinrich Küttler, Mike Lewis, Wen-tau Yih,
+Tim Rocktäschel, Sebastian Riedel, and Douwe Kiela. 2020. Retrieval-augmented generation for knowledge-intensive NLP tasks . In Advances in Neural Information Processing Systems 33: Annual
+Conference on Neural Information Processing Systems 2020, NeurIPS 2020,
+December 6-12, 2020, virtual .
+[31] Li et al. (2023) Junyi Li, Tianyi Tang, Wayne Xin Zhao, Jingyuan Wang, Jian-Yun Nie, and
+Ji-Rong Wen. 2023. The web can be
+your oyster for improving large language models . CoRR , abs/2305.10998.
+[32] Lin (2004) Chin-Yew Lin. 2004. ROUGE: A package for
+automatic evaluation of summaries . In Text Summarization Branches Out , pages 74–81, Barcelona,
+Spain. Association for Computational Linguistics.
+[33] Liu et al. (2023) Pengfei Liu, Weizhe Yuan, Jinlan Fu, Zhengbao Jiang, Hiroaki Hayashi, and
+Graham Neubig. 2023. Pre-train, prompt, and
+predict: A systematic survey of prompting methods in natural language
+processing . ACM Comput. Surv. , 55(9):195:1–195:35.
+[34] Mallen et al. (2022) Alex Mallen, Akari Asai, Victor Zhong, Rajarshi Das, Hannaneh Hajishirzi, and
+Daniel Khashabi. 2022. When not to trust
+language models: Investigating effectiveness and limitations of parametric
+and non-parametric memories . CoRR , abs/2212.10511.
+[35] Mao et al. (2021) Yuning Mao, Pengcheng He, Xiaodong Liu, Yelong Shen, Jianfeng Gao, Jiawei Han,
+and Weizhu Chen. 2021. Generation-augmented retrieval for open-domain question answering . In Proceedings of the 59th Annual Meeting of the Association
+for Computational Linguistics and the 11th International Joint Conference on
+Natural Language Processing, ACL/IJCNLP 2021, (Volume 1: Long Papers),
+Virtual Event, August 1-6, 2021 , pages 4089–4100. Association for
+Computational Linguistics.
+[36] Maynez et al. (2020) Joshua Maynez, Shashi Narayan, Bernd Bohnet, and Ryan McDonald. 2020. On
+faithfulness and factuality in abstractive summarization . In Proceedings of the 58th Annual Meeting of the Association
+for Computational Linguistics , pages 1906–1919, Online. Association for
+Computational Linguistics.
+[37] Nakano et al. (2021) Reiichiro Nakano, Jacob Hilton, Suchir Balaji, Jeff Wu, Long Ouyang, Christina
+Kim, Christopher Hesse, Shantanu Jain, Vineet Kosaraju, William Saunders,
+Xu Jiang, Karl Cobbe, Tyna Eloundou, Gretchen Krueger, Kevin Button, Matthew
+Knight, Benjamin Chess, and John Schulman. 2021. Webgpt: Browser-assisted
+question-answering with human feedback . CoRR , abs/2112.09332.
+[38] OpenAI (2023) OpenAI. 2023. GPT-4 technical
+report . CoRR , abs/2303.08774.
+[39] Ouyang et al. (2022) Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll L. Wainwright, Pamela
+Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John
+Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda
+Askell, Peter Welinder, Paul F. Christiano, Jan Leike, and Ryan Lowe. 2022. Training language
+models to follow instructions with human feedback . CoRR , abs/2203.02155.
+[40] Peng et al. (2023) Baolin Peng, Michel Galley, Pengcheng He, Hao Cheng, Yujia Xie, Yu Hu, Qiuyuan
+Huang, Lars Liden, Zhou Yu, Weizhu Chen, and Jianfeng Gao. 2023. Check your facts
+and try again: Improving large language models with external knowledge and
+automated feedback . CoRR , abs/2302.12813.
+[41] Petroni et al. (2019) Fabio Petroni, Tim Rocktäschel, Sebastian Riedel, Patrick S. H. Lewis,
+Anton Bakhtin, Yuxiang Wu, and Alexander H. Miller. 2019. Language models as
+knowledge bases? In Proceedings of the 2019 Conference on Empirical Methods in
+Natural Language Processing and the 9th International Joint Conference on
+Natural Language Processing, EMNLP-IJCNLP 2019, Hong Kong, China, November
+3-7, 2019 , pages 2463–2473. Association for Computational Linguistics.
+[42] Press et al. (2022) Ofir Press, Muru Zhang, Sewon Min, Ludwig Schmidt, Noah A Smith, and Mike
+Lewis. 2022. Measuring and narrowing the compositionality gap in language models. arXiv preprint arXiv:2210.03350 .
+[43] Qian et al. (2023) Hongjing Qian, Yutao Zhu, Zhicheng Dou, Haoqi Gu, Xinyu Zhang, Zheng Liu,
+Ruofei Lai, Zhao Cao, Jian-Yun Nie, and Ji-Rong Wen. 2023. Webbrain: Learning
+to generate factually correct articles for queries by grounding on large web
+corpus . CoRR , abs/2304.04358.
+[44] Qin et al. (2023) Yujia Qin, Zihan Cai, Dian Jin, Lan Yan, Shihao Liang, Kunlun Zhu, Yankai Lin,
+Xu Han, Ning Ding, Huadong Wang, Ruobing Xie, Fanchao Qi, Zhiyuan Liu,
+Maosong Sun, and Jie Zhou. 2023. Webcpm:
+Interactive web search for chinese long-form question answering . CoRR , abs/2305.06849.
+[45] Radford et al. (2019) Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, and Ilya
+Sutskever. 2019. Language models are unsupervised multitask learners . OpenAI Blog , 1(8).
+[46] Ram et al. (2023) Ori Ram, Yoav Levine, Itay Dalmedigos, Dor Muhlgay, Amnon Shashua, Kevin
+Leyton-Brown, and Yoav Shoham. 2023. In-context retrieval-augmented language models. arXiv preprint arXiv:2302.00083 .
+[47] Roberts et al. (2020) Adam Roberts, Colin Raffel, and Noam Shazeer. 2020. How much
+knowledge can you pack into the parameters of a language model? In Proceedings of the 2020 Conference on Empirical Methods in
+Natural Language Processing, EMNLP 2020, Online, November 16-20, 2020 ,
+pages 5418–5426. Association for Computational Linguistics.
+[48] Robertson and Zaragoza (2009) Stephen E. Robertson and Hugo Zaragoza. 2009. The probabilistic
+relevance framework: BM25 and beyond . Found. Trends Inf. Retr. , 3(4):333–389.
+[49] Sachan et al. (2021) Devendra Singh Sachan, Siva Reddy, William L. Hamilton, Chris Dyer, and Dani
+Yogatama. 2021. End-to-end training of multi-document reader and retriever for open-domain
+question answering . In Advances in Neural Information Processing Systems 34: Annual
+Conference on Neural Information Processing Systems 2021, NeurIPS 2021,
+December 6-14, 2021, virtual , pages 25968–25981.
+[50] Schick et al. (2023) Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli,
+Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom. 2023. Toolformer: Language models
+can teach themselves to use tools .
+[51] Shi et al. (2023) Weijia Shi, Sewon Min, Michihiro Yasunaga, Minjoon Seo, Rich James, Mike Lewis,
+Luke Zettlemoyer, and Wen-tau Yih. 2023. REPLUG:
+retrieval-augmented black-box language models . CoRR , abs/2301.12652.
+[52] Stelmakh et al. (2022) Ivan Stelmakh, Yi Luan, Bhuwan Dhingra, and Ming-Wei Chang. 2022. ASQA: factoid
+questions meet long-form answers . In Proceedings of the 2022 Conference on Empirical Methods in
+Natural Language Processing, EMNLP 2022, Abu Dhabi, United Arab Emirates,
+December 7-11, 2022 , pages 8273–8288. Association for Computational
+Linguistics.
+[53] Sun et al. (2022) Zhiqing Sun, Xuezhi Wang, Yi Tay, Yiming Yang, and Denny Zhou. 2022. Recitation-augmented language models . CoRR , abs/2210.01296.
+[54] Touvron et al. (2023) Hugo Touvron, Thibaut Lavril, Gautier Izacard, Xavier Martinet, Marie-Anne
+Lachaux, Timothée Lacroix, Baptiste Rozière, Naman Goyal, Eric
+Hambro, Faisal Azhar, Aurélien Rodriguez, Armand Joulin, Edouard Grave,
+and Guillaume Lample. 2023. Llama: Open and
+efficient foundation language models . CoRR , abs/2302.13971.
+[55] Trivedi et al. (2022) Harsh Trivedi, Niranjan Balasubramanian, Tushar Khot, and Ashish Sabharwal.
+2022. Interleaving
+retrieval with chain-of-thought reasoning for knowledge-intensive multi-step
+questions . CoRR , abs/2212.10509.
+[56] Varshney et al. (2022) Neeraj Varshney, Man Luo, and Chitta Baral. 2022. Can open-domain
+QA reader utilize external knowledge efficiently like humans? CoRR , abs/2211.12707.
+[57] Wang et al. (2022) Xuezhi Wang, Jason Wei, Dale Schuurmans, Quoc V. Le, Ed H. Chi, and Denny Zhou.
+2022. Self-consistency
+improves chain of thought reasoning in language models . CoRR , abs/2203.11171.
+[58] Wei et al. (2022) Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Ed H. Chi, Quoc Le, and
+Denny Zhou. 2022. Chain of thought prompting
+elicits reasoning in large language models . CoRR , abs/2201.11903.
+[59] Yao et al. (2022) Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan,
+and Yuan Cao. 2022. React: Synergizing
+reasoning and acting in language models . CoRR , abs/2210.03629.
+[60] Yu et al. (2022) Wenhao Yu, Dan Iter, Shuohang Wang, Yichong Xu, Mingxuan Ju, Soumya Sanyal,
+Chenguang Zhu, Michael Zeng, and Meng Jiang. 2022. Generate rather
+than retrieve: Large language models are strong context generators . CoRR , abs/2209.10063.
+[61] Yu et al. (2023) Wenhao Yu, Zhihan Zhang, Zhenwen Liang, Meng Jiang, and Ashish Sabharwal. 2023. Improving language
+models via plug-and-play retrieval feedback . CoRR , abs/2305.14002.
+[62] Zemlyanskiy et al. (2022) Yury Zemlyanskiy, Michiel de Jong, Joshua Ainslie, Panupong Pasupat, Peter
+Shaw, Linlu Qiu, Sumit Sanghai, and Fei Sha. 2022. Generate-and-retrieve: Use your predictions to improve retrieval for
+semantic parsing . In Proceedings of the 29th International Conference on
+Computational Linguistics, COLING 2022, Gyeongju, Republic of Korea,
+October 12-17, 2022 , pages 4946–4951. International Committee on
+Computational Linguistics.
+[63] Zhang et al. (2023) Fengji Zhang, Bei Chen, Yue Zhang, Jin Liu, Daoguang Zan, Yi Mao, Jian-Guang
+Lou, and Weizhu Chen. 2023. Repocoder:
+Repository-level code completion through iterative retrieval and generation . CoRR , abs/2303.12570.
+[64] Zhang et al. (2022) Susan Zhang, Stephen Roller, Naman Goyal, Mikel Artetxe, Moya Chen, Shuohui
+Chen, Christopher Dewan, Mona Diab, Xian Li, Xi Victoria Lin, Todor Mihaylov,
+Myle Ott, Sam Shleifer, Kurt Shuster, Daniel Simig, Punit Singh Koura, Anjali
+Sridhar, Tianlu Wang, and Luke Zettlemoyer. 2022. Opt: Open pre-trained transformer language models. ArXiv , abs/2205.01068.
+[65] Zhao et al. (2023) Wayne Xin Zhao, Kun Zhou, Junyi Li, Tianyi Tang, Xiaolei Wang, Yupeng Hou,
+Yingqian Min, Beichen Zhang, Junjie Zhang, Zican Dong, Yifan Du, Chen Yang,
+Yushuo Chen, Zhipeng Chen, Jinhao Jiang, Ruiyang Ren, Yifan Li, Xinyu Tang,
+Zikang Liu, Peiyu Liu, Jian-Yun Nie, and Ji-Rong Wen. 2023. A survey of large
+language models . CoRR , abs/2303.18223.
+[66] Zhong et al. (2022) Ming Zhong, Yang Liu, Da Yin, Yuning Mao, Yizhu Jiao, Pengfei Liu, Chenguang
+Zhu, Heng Ji, and Jiawei Han. 2022. Towards a
+unified multi-dimensional evaluator for text generation . In Proceedings of the 2022 Conference on Empirical Methods in
+Natural Language Processing, EMNLP 2022, Abu Dhabi, United Arab Emirates,
+December 7-11, 2022 , pages 2023–2038. Association for Computational
+Linguistics.
+[67] Zhou et al. (2021) Chunting Zhou, Graham Neubig, Jiatao Gu, Mona Diab, Francisco Guzmán, Luke
+Zettlemoyer, and Marjan Ghazvininejad. 2021. Detecting
+hallucinated content in conditional neural sequence generation . In Findings of the Association for Computational Linguistics:
+ACL-IJCNLP 2021 , pages 1393–1404, Online. Association for Computational
+Linguistics.

@@ -1,0 +1,363 @@
+SimGRAG: Leveraging Similar Subgraphs for Knowledge Graphs Driven Retrieval-Augmented Generation
+arXiv: 2412.15272
+Authors: Yuzheng Cai, Zhenyue Guo, Yiwen Pei, Wanrui Bian, Weiguo Zheng
+Year: 2024
+License: CC BY-NC-SA 4.0
+
+## Abstract
+Recent advancements in large language models (LLMs) have shown impressive versatility across various tasks.
+To eliminate its hallucinations, retrieval-augmented generation (RAG) has emerged as a powerful approach, leveraging external knowledge sources like knowledge graphs (KGs).
+In this paper, we study the task of KG-driven RAG and propose a novel Sim ilar G raph Enhanced R etrieval- A ugmented G eneration (SimGRAG) method.
+It effectively addresses the challenge of aligning query texts and KG structures through a two-stage process: (1) query-to-pattern, which uses an LLM to transform queries into a desired graph pattern, and (2) pattern-to-subgraph, which quantifies the alignment between the pattern and candidate subgraphs using a graph semantic distance (GSD) metric.
+We also develop an optimized retrieval algorithm that efficiently identifies the top- k k subgraphs within 1-second latency on a 10-million-scale KG.
+Extensive experiments show that SimGRAG outperforms state-of-the-art KG-driven RAG methods in both question answering and fact verification, offering superior plug-and-play usability and scalability.
+Our code is available at https://github.com/YZ-Cai/SimGRAG .
+
+## 1 Introduction
+Pre-trained large language models (LLMs) have become popular for diverse applications due to their generality and flexibility Zhao et al. ( 2023 ); Minaee et al. ( 2024 ); Wang et al. ( 2024a ) .
+To avoid the hallucinations or outdated internal knowledge of LLMs Zhang et al. ( 2023 ); Baek et al. ( 2023 ) , Retrieval-Augmented Generation (RAG) Zhao et al. ( 2024 ); Gao et al. ( 2023 ) integrates LLMs with external databases or documents to ensure the generated outputs are grounded in the most relevant and up-to-date information.
+Recently, knowledge graphs (KGs) have emerged as a valuable data source for RAG Peng et al. ( 2024 ) , which encode knowledge through interconnected entities and relationships Ji et al. ( 2022 ) .
+State-of-the-art KG-driven RAG methods, such as KAPING Baek et al. ( 2023 ) , KG-GPT Kim et al. ( 2023a ) , KELP Liu et al. ( 2024 ) , and G-retriever He et al. ( 2024 ) ,
+typically follow a paradigm of retrieving subgraphs from the KG and feeding them into LLMs to generate the final response.
+As shown in Figure 1 , beyond achieving satisfactory answer quality, a practically ideal approach should address the following features. Plug-and-Play. To fully leverage the inherent generalization power of LLMs, an ideal approach should enable seamless integration with diverse KGs and LLMs without additional training or fine-tuning.
+Otherwise, training a smaller, task-specific model would be a more cost-effective alternative, as confirmed by our experiments in Section 6.3 . Avoidance of Entity Leaks. In large-scale KGs, numerous entities may somehow related to a query.
+Thus, a practical approach should not assume that the ground-truth entities in the knowledge graph, which correspond to the mentions in the query, are directly provided by the users. Conciseness. The retrieved subgraphs should focus on the most relevant and essential nodes and edges, ensuring a clear context for LLMs. Scalability. An ideal algorithm should scale to large KGs with tens of millions of nodes and edges while maintaining acceptable latency. These requirements converge on the critical challenge of effectively aligning query text with the underlying structures of a KG.
+The limitations of existing solutions arise from their intrinsic mechanisms, as summarized in Figure 2 .
+Specifically, (i) KELP Liu et al. ( 2024 ) trains a path selection model to identify paths that align with the query text, lacking the plug-and-play usability. (ii) KAPING Baek et al. ( 2023 ) and G-retriever He et al. ( 2024 ) rely on query text embeddings to retrieve similar triples or connected components in KG, which may introduce noisy information and compromise the conciseness . (iii) KG-GPT Kim et al. ( 2023a ) segments the query text into sub-sentences for precision, but it depends on the LLM to align candidate relations in KG with the sub-sentences, compromising scalability as the number of relations increases. (iv) To compensate for the insufficient alignment capability between query text and KG structures, certain methods inadvertently lead to impractical entity leaks .
+Both KG-GPT Kim et al. ( 2023a ) and KELP Liu et al. ( 2024 ) expand the subgraphs or paths from the exact topic entities.
+Similarly, G-retriever He et al. ( 2024 ) limits the input KG to a 2-hop neighborhood grown from the ground-truth entities of the query. In this paper, we introduce a novel approach for aligning query text with KG structures.
+Specifically, we first utilize an LLM to generate a pattern graph that aligns with the query text.
+Then, to retrieve the best subgraphs from KG that semantically align with the pattern graph, we introduce a novel metric termed Graph Semantic Distance (GSD).
+Derived from the pairwise matching distance Blumenthal ( 1953 ) , it quantifies the alignment by summing the semantic distances between corresponding nodes and relations in the pattern graph and the candidate isomorphic subgraphs.
+For example, in Figure 2 , the LLM generates a star-shaped pattern graph aligning with the query.
+And the highlighted subgraph with the smallest GSD is considered as the best-aligned subgraph in KG. Different from KG-GPT Kim et al. ( 2023a ) that leverages LLMs to filter relations within large KG, we only ask LLMs to generate a small pattern graph.
+Also, our method targets subgraphs structurally and semantically aligned with the pattern, fundamentally differing from KAPING Baek et al. ( 2023 ) and G-retriever He et al. ( 2024 ) that do not explicitly constrain subgraph structure or size.
+Our method can support more complex pattern graph structures, diverging from KELP Liu et al. ( 2024 ) that trains a path selection model limited to 1-hop or 2-hop paths.
+Moreover, to retrieve the top- k k similar subgraphs w.r.t. the pattern graph with the smallest GSD, we further develop an optimized algorithm with an average retrieval time of less than one second per query on a 10-million-scale KG. Figure 3 presents the overview of the proposed Sim ilar G raph Enhanced R etrieval- A ugmented G eneration (SimGRAG) method. Our contributions are summarised as follows. We propose the query-to-pattern and pattern-to-subgraph alignment paradigm, ensuring plug-and-play usability and context conciseness. We define the graph semantic distance and develop an optimized subgraph retrieval algorithm to ensure scalability and avoid entity leaks. Extensive experiments across different KG-driven RAG tasks confirm that SimGRAG outperforms state-of-the-art baselines. [FIGURE] Figure 1: Ideal features for KG-driven RAG methods. [FIGURE] Figure 2: Comparison of mechanisms for aligning query text with KG structures. The example task is fact verification, where the query comes from FactKG dataset Kim et al. ( 2023b ) with DBpedia Lehmann et al. ( 2015 ) . [FIGURE] Figure 3: Overview of the SimGRAG method.
+
+## 2 Related Work
+Recently, the pre-trained large language models have shown the ability to understand and handle knowledge graph (KG) related tasks Pan et al. ( 2023 ); Jin et al. ( 2024 ); Pan et al. ( 2024 ); Yang et al. ( 2024 ); Li et al. ( 2024b ) , such as KG construction Zhu et al. ( 2024b ) , KG completion Xie et al. ( 2022 ); Li et al. ( 2024a ) , KG embedding Zhang et al. ( 2020 ) , and so on.
+Furthermore, existing studies Zhu et al. ( 2024a ); Mao et al. ( 2024 ); Fan et al. ( 2024 ); Wang et al. ( 2024b ) have tried to integrate LLMs with Graph Neural Networks (GNNs) to enhance modeling capabilities for graph data. In practice, LLMs may produce unsatisfactory outputs due to their hallucination or inner outdated knowledge Baek et al. ( 2023 ) .
+Retrieval-Augmented Generation (RAG) Gao et al. ( 2023 ); Zhao et al. ( 2024 ) is a promising solution that retrieves related information from external databases to assist LLMs.
+Driven by documents, naive RAG approaches divide them into text chunks, which are embedded into dense vectors for retrieval.
+There are a bunch of studies and strategies optimizing each step of the RAG process Zhao et al. ( 2024 ) , including chunk division Gao et al. ( 2023 ) , chunk embedding Li and Li ( 2023 ); Chen et al. ( 2023 ) , query rewriting Ma et al. ( 2023 ) , document reranking Gao et al. ( 2023 ) , and LLM fine-tuning Cheng et al. ( 2023 ) . The intricate structures of knowledge graphs (KGs) present significant challenges to traditional RAG pipelines, prompting the development of various techniques for graph-based indexing, retrieval, and generation Peng et al. ( 2024 ) .
+As depicted in Figure 2 , KAPING Baek et al. ( 2023 ) retrieves KG triples most relevant to the query directly.
+KG-GPT Kim et al. ( 2023a ) segments the query and presents LLMs with all candidate relations in the KG for decision-making.
+KELP Liu et al. ( 2024 ) trains a model to encode paths in the KG for selecting relevant paths, although it struggles to scale to structures more complex than 2-hop paths.
+G-Retriever He et al. ( 2024 ) adopts a multi-step approach: it retrieves similar entities and relations, constructs a connected subgraph optimized via the prize-collecting Steiner tree algorithm, and employs a GNN to encode the subgraph for prompt tuning with the LLM.
+
+## 3 Preliminaries
+A knowledge graph (KG) 𝒢 \mathcal{G} is defined as a set of triples, i.e., 𝒢 = { ( h , r , t ) ∣ h , t ∈ 𝒱 , r ∈ ℛ } \mathcal{G}=\{(h,r,t)\mid h,t\in\mathcal{V},r\in\mathcal{R}\} , where 𝒱 \mathcal{V} represents the set of entity nodes and ℛ \mathcal{R} denotes the set of relations. Given a knowledge graph 𝒢 \mathcal{G} and a user query 𝒬 \mathcal{Q} , the task of Knowledge Graph Driven Retrieval-Augmented Generation is to generate an answer 𝒜 \mathcal{A} by leveraging both large language models and the retrieved evidence from 𝒢 \mathcal{G} .
+This task is general and encompasses a variety of applications, including but not limited to Knowledge Graph Question Answering (KGQA) and Fact Verification Kim et al. ( 2023a ); Liu et al. ( 2024 ) . An embedding model (EM) transforms a textual input x x to an n n -dimensional embedding vector z z that captures its semantic meaning, i.e., z = EM ​ ( x ) ∈ ℝ n z=\text{EM}(x)\in\mathbb{R}^{n} .
+And the L2 distance between two vectors z 1 z_{1} and z 2 z_{2} is denoted by ‖ z 1 − z 2 ‖ 2 ∈ ℝ \|z_{1}-z_{2}\|_{2}\in\mathbb{R} .
+
+## 4 The SimGRAG Approach
+Effectively aligning query text with the intricate structures of KG is a critical challenge for KG-driven RAG approaches.
+In this section, we introduce a novel strategy that decomposes this alignment task into two distinct phases: query-to-pattern alignment and pattern-to-graph alignment. Given a query text 𝒬 \mathcal{Q} , we prompt the LLM to generate a pattern graph 𝒫 \mathcal{P} consisting of a set of triples { ( h 1 , r 1 , t 1 ) , ( h 2 , r 2 , t 2 ) , … } \{(h_{1},r_{1},t_{1}),(h_{2},r_{2},t_{2}),\dots\} that align with the query semantics.
+To guide the LLM in generating the desired patterns, our prompt first asks for the segmented phrases for each triple before generating all the triples.
+As shown in Table 11 , it also includes several explicit requirements, along with a few input-output examples to facilitate in-context few-shot learning Agarwal et al. ( 2024 ) . Such query-to-pattern alignment leverages the inherent understanding and instruction-following capabilities of LLMs.
+For queries involving up to 3 hops in the FactKG dataset Kim et al. ( 2023b ) , Llama 3 70B Dubey et al. ( 2024 ) achieves an accuracy of 93% in our experiments.
+This demonstrates that such alignment can be effectively performed by the LLM without the need for additional training, ensuring plug-and-play usability.
+Furthermore, as LLMs continue to evolve in both capability and cost-effectiveness, we expect the alignment accuracy to keep improving in the near future. Given the generated pattern graph 𝒫 \mathcal{P} , our objective is to assess the overall similarity between 𝒫 \mathcal{P} and a subgraph 𝒮 \mathcal{S} in the knowledge graph 𝒢 \mathcal{G} .
+Since the pattern 𝒫 \mathcal{P} defines the expected structure of a subgraph, we leverage graph isomorphism to enforce structural constraints on the desired subgraph. The pattern graph 𝒫 \mathcal{P} has a node set V 𝒫 V_{\mathcal{P}} , while the subgraph 𝒮 \mathcal{S} has a node set V 𝒮 V_{\mathcal{S}} .
+We say that 𝒫 \mathcal{P} and 𝒮 \mathcal{S} are isomorphic if there exists a bijective mapping f : V 𝒫 → V 𝒮 f:V_{\mathcal{P}}\rightarrow V_{\mathcal{S}} s.t. an edge ⟨ u , v ⟩ \langle u,v\rangle exists in 𝒫 \mathcal{P} iff the edge ⟨ f ⁡ ( u ) , f ⁡ ( v ) ⟩ \langle f(u),f(v)\rangle exists in 𝒮 \mathcal{S} . Figure 2 presents an isomorphism example.
+Note that when checking graph isomorphism, we do not consider the edge direction, as different KGs may vary for the same relations.
+For instance, some KGs may express a relation such as “person A directs movie B”, while others may use the reversed direction, “movie B is directed by person A”. After aligning the subgraph structure through graph isomorphism, we proceed to consider the semantic information of the nodes and relations.
+In traditional text-driven RAG pipelines, computing the distances between the query and document embeddings has proven effective.
+Similarly, for each entity node v v and relation r r in both the pattern graph 𝒫 \mathcal{P} and the subgraph 𝒮 \mathcal{S} , we obtain the corresponding embedding vectors z z as follows: For a subgraph 𝒮 \mathcal{S} isomorphic to 𝒫 \mathcal{P} ,
+the nodes and edges in 𝒮 \mathcal{S} have a one-to-one mapping with those in 𝒫 \mathcal{P} .
+The semantic similarity between the matched nodes or edges can be quantified by computing the L2 distance between their embeddings.
+Therefore, we use the pairwise matching distance Blumenthal ( 1953 ) to derive the following overall graph semantic distance. Given the isomorphic mapping f : V 𝒫 → V 𝒮 f:V_{\mathcal{P}}\rightarrow V_{\mathcal{S}} between the pattern graph 𝒫 \mathcal{P} and the KG subgraph 𝒮 \mathcal{S} , Graph Semantic Distance (GSD) is defined as follows, where r ⟨ u , v ⟩ r_{\langle u,v\rangle} denotes the relation of the edge ⟨ u , v ⟩ \langle u,v\rangle . As illustrated in Figure 2 , the highlighted subgraph in KG is isomorphic to the pattern graph.
+By computing the text similarity (i.e., embedding distance) between the matched nodes and edges, the resulting GSD is 1.0. Focusing exclusively on isomorphic subgraphs guarantees conciseness.
+In Section 5 , we will provide a detailed discussion on how to efficiently retrieve the top- k k isomorphic subgraphs with the smallest GSD in KG. Furthermore, the joint use of graph isomorphism and semantic similarity effectively reduces noise.
+In practice, KGs are often noisy, and even semantically similar entities or relations may not always constitute suitable evidence.
+Figure 4 presents the distance rankings over the 10-million-scale DBpedia for the pattern graph in Figure 2 .
+There are numerous entities related to “Georgian”, but only the entity ranked 112 contributes to the final subgraph.
+Similarly, for the relation “architecture style”, only the relation ranked 3 is useful.
+The proposed GSD metric can effectively incorporate somewhat distant entities or relations that still contribute valuable evidence to the overall subgraph, thereby eliminating the need for entity leaks. In practice, some queries like “Who is the director of the movie Her?” may involve unknown entities.
+To address this, we extend the query-to-pattern alignment process by allowing the LLM to represent unknown entities or relations with unique identifiers such as “UNKNOWN director 1”, as illustrated by the pattern graph 𝒫 \mathcal{P} in Figure 3 . In such cases, we further generalize the Graph Semantic Distance (GSD).
+Specifically, since unknown entities or relations are ambiguous and difficult to match with corresponding entities or relations in the KG, we exclude them from the GSD computation.
+Given the isomorphic mapping f : V 𝒫 → V 𝒮 f:V_{\mathcal{P}}\rightarrow V_{\mathcal{S}} between the pattern graph 𝒫 \mathcal{P} and the KG subgraph 𝒮 \mathcal{S} , we generalize GSD to: As illustrated in Figure 3 , the top-1 subgraph from the KG yields a GSD of 0.2 0.2 . Given the top- k k subgraphs with the smallest Graph Semantic Distance (GSD) from the KG, we now expect the LLM to generate answers to the original query based on these evidences.
+To achieve this, we append each retrieved subgraph 𝒮 \mathcal{S} to the query text in the prompt.
+Each subgraph is verbalized as a set of triples { ( h 1 , r 1 , t 1 ) , ( h 2 , r 2 , t 2 ) , … } \{(h_{1},r_{1},t_{1}),(h_{2},r_{2},t_{2}),\dots\} , as illustrated in Figure 3 .
+Additionally, to facilitate in-context learning, we also include a few example queries with their corresponding subgraphs and expected answers in the prompt.
+Please refer to Appendix B for more details. [TABLE] z v = EM ​ ( v ) , z r = EM ​ ( r ) z_{v}=\text{EM}(v),\quad z_{r}=\text{EM}(r) | (1) [TABLE] G ​ S ​ D ​ ( 𝒫 , 𝒮 ) = \displaystyle GSD(\mathcal{P},\mathcal{S})= | ∑ node ​ v ∈ 𝒫 ‖ z v − z f ⁡ ( v ) ‖ 2 \displaystyle\sum_{\text{node }v\in\mathcal{P}}\|z_{v}-z_{f(v)}\|_{2} | (2) | + ∑ edge ​ ⟨ u , v ⟩ ∈ 𝒫 ‖ z r ⟨ u , v ⟩ − z r ⟨ f ⁡ ( u ) , f ⁡ ( v ) ⟩ ‖ 2 , \displaystyle+\sum_{\text{edge }\langle u,v\rangle\in\mathcal{P}}\left\|z_{r_{\langle u,v\rangle}}-z_{r_{\langle f(u),f(v)\rangle}}\right\|_{2}, [TABLE] G ​ S ​ D ​ ( 𝒫 , 𝒮 ) = \displaystyle GSD(\mathcal{P},\mathcal{S})= | ∑ node ​ v ∈ 𝒫 s.t. ​ v ​ is known ‖ z v − z f ⁡ ( v ) ‖ 2 \displaystyle\sum_{\begin{subarray}{c}\text{node }v\in\mathcal{P}\\
+\text{s.t.}v\text{ is known}\end{subarray}}\|z_{v}-z_{f(v)}\|_{2} | (3) | + ∑ edge ​ ⟨ u , v ⟩ ∈ 𝒫 r ⟨ u , v ⟩ ​ is known ‖ z r ⟨ u , v ⟩ − z r ⟨ f ⁡ ( u ) , f ⁡ ( v ) ⟩ ‖ 2 \displaystyle+\sum_{\begin{subarray}{c}\text{edge }\langle u,v\rangle\in\mathcal{P}\\
+r_{\langle u,v\rangle}\text{ is known}\end{subarray}}\|z_{r_{\langle u,v\rangle}}-z_{r_{\langle f(u),f(v)\rangle}}\|_{2} [FIGURE] Figure 4: Semantic L2 distance rankings of a given keyword with entities (relations) in DBpedia Lehmann et al. ( 2015 ) , computed using the embeddings generated by the Nomic model Nussbaum et al. ( 2024 ) .
+
+## 5 Semantic Guided Subgraph Retrieval
+Performing a brute-force search over all candidate subgraphs and computing the Graph Semantic Distance (GSD) for each one is computationally prohibitive.
+To address this, we propose a practical retrieval algorithm in Section 5.1 , which is further optimized for efficiency in Section 5.2 . Recent subgraph isomorphism algorithms often follow a filtering-ordering-enumerating paradigm Lee et al. ( 2012 ); Sun and Luo ( 2020 ); Zhang et al. ( 2024 ) .
+To narrow down the potential search space, we first apply semantic embeddings to filter out unlikely candidate nodes and relations.
+For each node v 𝒫 v_{\mathcal{P}} in the pattern graph 𝒫 \mathcal{P} , we retrieve the top- k ( n ) k^{(n)} most similar entities from the knowledge graph 𝒢 \mathcal{G} , forming a candidate node set C ( n ) ​ [ v 𝒫 ] C^{(n)}[v_{\mathcal{P}}] .
+Similarly, for each relation r 𝒫 r_{\mathcal{P}} , we extract the top- k ( r ) k^{(r)} similar relations to form the candidate relation set C ( r ) ​ [ r 𝒫 ] C^{(r)}[r_{\mathcal{P}}] .
+Figure 3 illustrates an example of the candidate nodes and relations for the pattern graph node “Tokyo Godfathers” and the relation “director”.
+For unknown nodes or relations, as discussed in Section 4.3 , we treat all nodes or relations in 𝒢 \mathcal{G} as candidates with a semantic distance of 0 0 . The retrieval process is described in Algorithm 1 .
+Initially, lines 1 - 2 organize all edges in 𝒫 \mathcal{P} according to a DFS traversal order.
+For each candidate node v 𝒢 v_{\mathcal{G}} in the set C ( n ) ​ [ v 𝒫 ∗ ] C^{(n)}[v^{*}_{\mathcal{P}}] , we start an isomorphic mapping in lines 4 - 5 and iteratively expand the mapping using the Expand function until a valid mapping is found.
+In function Expand , when matching the i t ​ h i^{th} triple ( h 𝒫 , r 𝒫 , t 𝒫 ) (h_{\mathcal{P}},r_{\mathcal{P}},t_{\mathcal{P}}) in the ordered triple list L L , the node h 𝒫 h_{\mathcal{P}} is mapped to the corresponding node h 𝒢 h_{\mathcal{G}} in 𝒢 \mathcal{G} via the partial mapping f f .
+Then, lines 13 - 16 check each neighboring relation r 𝒢 r_{\mathcal{G}} and node t 𝒢 t_{\mathcal{G}} for h 𝒢 h_{\mathcal{G}} to see if they are valid candidates and do not contradict the existing mapping f f . Despite the filtering approach, the above algorithm still suffers from a large search space, especially when there are too many candidate nodes and relations.
+As we only need the top- k k subgraphs with the smallest GSD, we propose an optimized strategy that can prune unnecessary search branches. Assume that during the expansion of the i th i^{\text{th}} edge in L L , the partial mapping from the pattern graph 𝒫 \mathcal{P} to the knowledge graph 𝒢 \mathcal{G} is represented by f f .
+Suppose there exists an isomorphic mapping f ′ f^{\prime} that can be completed by future expansion, resulting in a subgraph 𝒮 \mathcal{S} with G ​ S ​ D ​ ( 𝒫 , 𝒮 ) GSD(\mathcal{P},\mathcal{S}) .
+It can be decomposed into the following four terms, where L ⁡ [ 1 : i ] L[1:i] denotes the first i − 1 i-1 triples in L L and L [ i : ] L[i:] denotes the remaining triples. For Equations ( 6 ) and ( 8 ), notice that Combining Equations ( 4 ), ( 9 ), and ( 10 ), we have When the lower bound B B exceeds the largest GSD of the top- k k subgraphs in current priority queue r ​ e ​ s res , any subgraph 𝒮 \mathcal{S} completed through future expansion will never become the desired top- k k subgraphs.
+That is, the current partial mapping f f can be safely discarded, effectively pruning subsequent unnecessary search branches. Moreover, to reduce the largest GSD in the top- k k priority queue r ​ e ​ s res for more pruning opportunities, we adopt a greedy strategy that prioritizes matching more promising subgraphs earlier.
+Specifically, for lines 4 - 5 , we can process the nodes v 𝒢 ∈ C ( n ) ​ [ v 𝒫 ∗ ] v_{\mathcal{G}}\in C^{(n)}[v^{*}_{\mathcal{P}}] in ascending order of their distances.
+In line 13 of the Expand function, the neighboring relation and node ( r G , t G ) (r_{G},t_{G}) with the smaller sum of ‖ z t P − z t G ‖ 2 + ‖ z r P − z r G ‖ 2 \|z_{t_{P}}-z_{t_{G}}\|_{2}+\|z_{r_{P}}-z_{r_{G}}\|_{2} will be expanded earlier. By combining the pruned and greedy expansion strategies, the optimized algorithm is guaranteed to produce the same results as the top- k k retrieval algorithm without any loss in solution quality.
+Experiments in Section 6.6 demonstrate that the optimized algorithm significantly accelerates retrieval. [TABLE] G ​ S ​ D ​ ( 𝒫 , 𝒮 ) = Δ mapped ( n ) + Δ remain ( n ) + Δ mapped ( r ) + Δ remain ( r ) , \displaystyle GSD(\mathcal{P},\mathcal{S})=\Delta^{(n)}_{\text{mapped}}+\Delta^{(n)}_{\text{remain}}+\Delta^{(r)}_{\text{mapped}}+\Delta^{(r)}_{\text{remain}}, | (4) | Δ mapped ( n ) = ∑ node ​ v 𝒫 ∈ 𝒫 mapped in ​ f ‖ z v 𝒫 − z f ⁡ ( v 𝒫 ) ‖ 2 , \displaystyle\Delta^{(n)}_{\text{mapped}}=\sum_{\begin{subarray}{c}\text{node }v_{\mathcal{P}}\in\mathcal{P}\\
+\text{ mapped in }f\end{subarray}}\|z_{v_{\mathcal{P}}}-z_{f(v_{\mathcal{P}})}\|_{2}, | (5) | Δ remain ( n ) = ∑ node ​ v 𝒫 ∈ 𝒫 not mapped in ​ f ‖ z v 𝒫 − z f ′ ​ ( v 𝒫 ) ‖ 2 , \displaystyle\Delta^{(n)}_{\text{remain}}=\sum_{\begin{subarray}{c}\text{node }v_{\mathcal{P}}\in\mathcal{P}\\
+\text{ not mapped in }f\end{subarray}}\|z_{v_{\mathcal{P}}}-z_{f^{\prime}(v_{\mathcal{P}})}\|_{2}, | (6) | Δ mapped ( r ) = ∑ ( h 𝒫 , r 𝒫 , t 𝒫 ) ∈ L ⁡ [ 1 : i ] ‖ z r 𝒫 − z r ⟨ f ⁡ ( h 𝒫 ) , f ⁡ ( t 𝒫 ) ⟩ ‖ 2 , \displaystyle\Delta^{(r)}_{\text{mapped}}=\sum_{(h_{\mathcal{P}},r_{\mathcal{P}},t_{\mathcal{P}})\in L[1:i]}\|z_{r_{\mathcal{P}}}-z_{r_{\langle f(h_{\mathcal{P}}),f(t_{\mathcal{P}})\rangle}}\|_{2}, | (7) | Δ ( r ) remain = ∑ ( h 𝒫 , r 𝒫 , t 𝒫 ) ∈ L [ i : ] ∥ z r 𝒫 − z r ⟨ f ′ ​ ( h 𝒫 ) , f ′ ​ ( t 𝒫 ) ⟩ ∥ 2 . \displaystyle\Delta^{(r)}_{\text{remain}}=\sum_{(h_{\mathcal{P}},r_{\mathcal{P}},t_{\mathcal{P}})\in L[i:]}\|z_{r_{\mathcal{P}}}-z_{r_{\langle f^{\prime}(h_{\mathcal{P}}),f^{\prime}(t_{\mathcal{P}})\rangle}}\|_{2}. | (8) [TABLE] Δ remain ( n ) \displaystyle\Delta^{(n)}_{\text{remain}} | ≥ ∑ node ​ v 𝒫 ∈ 𝒫 not mapped in ​ f min v 𝒢 ∈ C ( n ) ​ [ v 𝒫 ] ⁡ ‖ z v 𝒫 − z v 𝒢 ‖ 2 ≜ X . \displaystyle\geq\sum_{\begin{subarray}{c}\text{node }v_{\mathcal{P}}\in\mathcal{P}\\
+\text{ not mapped in }f\end{subarray}}\min_{v_{\mathcal{G}}\in C^{(n)}[v_{\mathcal{P}}]}\|z_{v_{\mathcal{P}}}-z_{v_{\mathcal{G}}}\|_{2}\triangleq X. | (9) | Δ remain ( r ) \displaystyle\Delta^{(r)}_{\text{remain}} | ≥ ∑ ( h 𝒫 , r 𝒫 , t 𝒫 ) ∈ L [ i : ] min r 𝒢 ∈ C ( r ) ​ [ r 𝒫 ] ∥ z r 𝒫 − z r 𝒢 ∥ 2 ≜ Y . \displaystyle\geq\sum_{(h_{\mathcal{P}},r_{\mathcal{P}},t_{\mathcal{P}})\in L[i:]}\min_{r_{\mathcal{G}}\in C^{(r)}[r_{\mathcal{P}}]}\|z_{r_{\mathcal{P}}}-z_{r_{\mathcal{G}}}\|_{2}\triangleq Y. | (10) [TABLE] G ​ S ​ D ​ ( 𝒫 , 𝒮 ) ≥ Δ mapped ( n ) + Δ mapped ( r ) + X + Y ≜ B . GSD(\mathcal{P},\mathcal{S})\geq\Delta^{(n)}_{\text{mapped}}+\Delta^{(r)}_{\text{mapped}}+X+Y\triangleq B. | (11) [FIGURE] Algorithm 1 : Top- k k Retrieval Algorithm
+
+## 6 Experiments
+To evaluate the performance compared with existing approaches, we conduct extensive experiments on two tasks, i.e., Knowledge Graph Question Answering (KGQA) and Fact Verification . Knowledge Graph Question Answering. We use the MoviE Text Audio QA dataset (MetaQA) Zhang et al. ( 2018 ) in this task, which provides a knowledge graph related to the field of movies.
+All the queries in the test set are adopted for evaluation, consisting of Vanilla 1-hop, 2-hop, and 3-hop question-answering in the same field. Fact Verification. We adopt the FactKG dataset Kim et al. ( 2023b ) in this task.
+It contains various statements including colloquial and written style claims, which can be verified using the DBpedia Lehmann et al. ( 2015 ) .
+All statements in the test set are used in the evaluation, and a method should return Supported or Refuted after verification. Please refer to Appendix A for detailed statistics and examples of the tasks and datasets. The included baselines are briefly introduced as follows.
+Please refer to Appendix C for more details. Supervised task-specific models. State-of-the-art models for KGQA include EmbedKGQA Saxena et al. ( 2020 ) , NSM He et al. ( 2021 ) , and UniKGQA Jiang et al. ( 2022 ) .
+They are trained on the MetaQA training set and evaluated by the test accuracy.
+For the task of fact verification, the KG version of GEAR Zhou et al. ( 2019 ) is included and trained on the FactKG training set. Pre-trained LLMs. For both tasks, we evaluate two popular LLMs, ChatGPT OpenAI ( 2024 ) and Llama 3 70B Dubey et al. ( 2024 ) , using 12-shots without any provided evidence. KG-driven RAG with training. Recent method KELP Liu et al. ( 2024 ) trains the retriever over the training set, while G-retriever He et al. ( 2024 ) trains a graph neural network (GNN) to integrate query texts and subgraph evidences. KG-driven RAG without training. Both KAPING Baek et al. ( 2023 ) and KG-GPT Kim et al. ( 2023a ) only require retrieval subgraphs from the KGs without any training or fine-tuning. As summarized in Table 1 , supervised task-specific methods outperform KG-driven RAG approaches that require additional training, except on the MetaQA 1-hop dataset, where G-retriever achieves a 1% performance gain.
+Notably, supervised task-specific methods generally require smaller model sizes and lower training costs, making them a more cost-effective option in practice. To avoid the costs of training, preparing samples, or serving a trained model, the inherent capabilities of pre-trained LLMs simplify the process, especially with the widely available APIs.
+However, directly using LLMs leads to the poorest performance.
+Thus, it is necessary to develop KG-driven RAG methods that do not require additional training.
+Among these methods, the proposed SimGRAG approach demonstrates substantially higher Hits@1 and accuracy in most cases.
+In fact, SimGRAG performs comparably to supervised task-specific models and even outperforms the supervised GEAR method on the FactKG dataset, while maintaining the plug-and-play usability. Moreover, the performance gap between SimGRAG and other RAG approaches becomes larger as the complexity of the questions increases on the MetaQA dataset.
+As discussed in Section 4.2 , the combined use of graph isomorphism and semantic similarity effectively reduces noise and ensures conciseness, thus benefiting the performance of SimGRAG for 2-hop and 3-hop questions.
+In contrast, KELP fails to support 3-hop paths due to the challenges of handling the vast number of potential paths with its trained path selection model. Table 2 summarizes the error distribution across the three main steps of the SimGRAG method.
+For detailed error examples, please refer to Appendix D . The majority of errors occur during the query-to-pattern alignment step.
+In this stage, the large language model (LLM) frequently fails to follow the given instructions and examples, thereby generating the undesired pattern graphs.
+As the complexity of the queries increases in the MetaQA dataset, we also observe a higher incidence of errors in the subgraph-augmented generation step, since it is more difficult for the LLM to accurately extract relevant information for a complex question from the retrieved subgraphs.
+Also, errors are also encountered during the pattern-to-subgraph alignment phase on the FactKG dataset.
+In these cases, while the LLM generates reasonable subgraphs in line with the guidance, mismatches occur because the ground-truth subgraphs have different structures and thus cannot be successfully aligned, as illustrated in Appendix D . Few-shot in-context learning. Table 3 evaluates the proposed SimGRAG method by varying the number of examples in the prompts for the LLM, used in both pattern-to-graph alignment and verbalized subgraph-augmented generation.
+For the simplest MetaQA 1-hop questions, performance is not sensitive to the number of shots.
+In contrast, for more complex queries like those in the MetaQA 3-hop and FactKG datasets, we observe significant improvements when increasing from 4 to 8 shots. Parameter k k for semantic guided subgraph retrieval. Table 3 reports the impact of parameter k k for retrieving top- k k subgraphs with the smallest graph semantic distance.
+For MetaQA 1-hop questions, setting k = 1 k=1 leads to a significant drop in Hits@1, since many movies share the exactly same title, and retrieving fewer subgraphs makes it more difficult to cover the ground-truth answer.
+For MetaQA 2-hop and 3-hop questions, the choice of k k has a negligible impact on performance.
+Conversely, increasing k k leads to a slight decrease in accuracy on the FactKG dataset, since the top-1 subgraph is often sufficient and including more subgraphs will introduce noise for LLM. As discussed in Section 5 , prior to running the optimized retrieval algorithm for top- k k subgraphs, we first perform a vector search to obtain the top- k ( n ) k^{(n)} candidate nodes and top- k ( r ) k^{(r)} candidate relations.
+Table 4 reports the average retrieval time per query, in which the vector search time dominates the total time.
+On the 10-million-scale DBpedia KG from the FactKG dataset, the overall retrieval time is 0.74 seconds per query, highlighting the efficiency and scalability of the optimized retrieval algorithm. Additionally, we conduct a grid search over the parameters k ( n ) k^{(n)} and k ( r ) k^{(r)} to compare the top- k k retrieval and the optimized retrieval algorithms.
+Specifically, we randomly sample 100 queries that correctly generate patterns and manually identify the ground truth subgraphs for each query to evaluate retrieval performance using retrieval Hits@1.
+For detailed setups, please refer to Appendix E .
+By varying k ( n ) k^{(n)} and k ( r ) k^{(r)} , Figure 5 (a) presents the Pareto optimal curves, which plot the trade-off between average retrieval time and retrieval Hits@1.
+The results clearly show that the optimized retrieval algorithm significantly improves the performance, particularly in scenarios where a higher retrieval Hits@1 is desired in practice.
+Also, Figure 5 (b) shows the overall latency for the proposed SimGRAG method, consisting of query-to-pattern alignment, pattern-to-subgraph alignment, and the verbalized subgraph-augmented generation.
+The top- k k retrieval algorithm without optimization dominates the overall latency when targeting higher retrieval Hits@1, while the optimized algorithm guarantees reasonable latency, surpassing even some fully-supervised models. [TABLE] Method | MetaQA (Hits@1) | FactKG | 1-hop | 2-hop | 3-hop | (Accuracy) | Supervised task-specific methods | EmbedKGQA | 97.5 | 98.8 | 94.8 | - | NSM | 97.1 | 99.9 | 98.9 | - | UniKGQA | 97.5 | 99.0 | 99.1 | - | GEAR | - | - | - | 77.7 | Pre-trained LLMs | ChatGPT | 60.0 | 23.0 | 38.7 | 68.5 | Llama 3 70B | 56.7 | 25.2 | 42.3 | 68.4 | KG-driven RAG with training (Llama 3 70B) | KELP † | 94.7 | 96.0 | - | 73.3 | G-Retriever † | 98.5 | 87.6 | 54.9 | 61.4 | KG-driven RAG without training (Llama 3 70B) | KAPING | 90.8 | 71.2 | 43.0 | 75.5 | KG-GPT † | 93.6 | 93.6 | 88.2 | 69.5 | SimGRAG (ours) | 98.0 | 98.4 | 97.8 | 86.8 [TABLE] Step | MetaQA | FactKG | 1-hop | 2-hop | 3-hop | Query-to-pattern | 89% | 64% | 31% | 49% | Pattern-to-subgraph | 0% | 0% | 0% | 24% | Augmented generation | 11% | 36% | 69% | 27% [TABLE] MetaQA (Hits@1) | FactKG | 1-hop | 2-hop | 3-hop | (Accuracy) | shot=4 | 98.6 | 96.5 | 92.8 | 84.0 | shot=8 | 98.3 | 96.4 | 98.8 | 87.9 | shot=12 | 98.0 | 98.4 | 97.8 | 86.8 | k = 1 k=1 | 95.2 | 98.2 | 97.0 | 88.1 | k = 2 k=2 | 98.0 | 97.9 | 97.6 | 87.6 | k = 3 k=3 | 98.0 | 98.4 | 97.8 | 86.8 [TABLE] MetaQA | FactKG | 1-hop | 2-hop | 3-hop | Vector search | 0.02 | 0.02 | 0.02 | 0.59 | Optimized retrieval | 0.0006 | 0.0007 | 0.002 | 0.15 | Total | 0.02 | 0.02 | 0.02 | 0.74 [FIGURE] Table 1: Performance comparison of different approaches, where † denotes the presence of entity leaks. [FIGURE] Table 2: The statistics of errors from different steps. [FIGURE] Table 3: Performance of the SimGRAG method by varying the number of few-shot examples and the parameter k k for semantic guided subgraph retrieval. [FIGURE] Table 4: Semantic guided subgraph retrieval time (s). [FIGURE] Figure 5: Pareto optimal curves for retrieval.
+
+## 7 Conclusion
+In this paper, we investigate the problem of KG-driven RAG and introduce a novel SimGRAG approach that effectively aligns query texts with KG structures.
+For query-to-pattern alignment, we employ an LLM to generate a pattern graph that aligns with the query text, ensuring plug-and-play usability without any training.
+For pattern-to-subgraph alignment, we introduce the Graph Semantic Distance (GSD) metric to quantify the alignment between the desired pattern and the underlying subgraphs in the KG, ensuring context conciseness and preventing entity leaks.
+Additionally, we propose an optimized algorithm to retrieve the top- k k similar subgraphs with the smallest GSD, improving retrieval efficiency and scalability.
+Extensive experiments demonstrate that SimGRAG consistently outperforms existing KG-driven RAG approaches.
+
+## 8 Limitations
+Since the proposed SimGRAG method is designed to offer plug-and-play usability, its performance is closely tied to the underlying capabilities of the large language model (LLM).
+Specifically, the method relies heavily on the ability of LLMs to understand and follow instructions effectively in both steps of the query-to-pattern alignment and verbalized subgraph-augmented generation.
+Thus, the performance of SimGRAG can be substantially degraded when utilizing lower-quality or less capable LLMs, especially in scenarios involving more complex queries that demand advanced reasoning skills.
+
+## Appendix A Details of Tasks and Datasets
+Table 5 summarizes the statistics of the underlying knowledge graph used for each dataset. For the task of Knowledge Graph Question Answering, we use the MoviE Text Audio QA dataset (MetaQA), which is designed for research on question-answering systems on knowledge graphs Zhang et al. ( 2018 ) .
+It provides a knowledge graph about movies, where entities include movie names, release years, directors, and so on, while the relations include starred actors, release year, written by, directed by, and so on.
+The queries are composed of Vanilla 1-hop, 2-hop, and 3-hop question answering in the field of movies.
+For the test set of MetaQA dataset, there are 9,947 questions for 1-hop, 14,872 for 2-hop, and 14,274 for 3-hop.
+Table 6 shows some example triples in the knowledge graph provided in the MetaQA Zhang et al. ( 2018 ) dataset, while Table 7 are some example questions in the dataset.
+The MetaQA dataset is released under the Creative Commons Public License. For the task of fact verification, we use the FactKG dataset Kim et al. ( 2023b ) that contains 5 different types of fact verification: One-hop, Conjunction, Existence, Multi-hop, and Negation, while all of them can be verified using the DBpedia knowledge graph Lehmann et al. ( 2015 ) .
+Its test set contains 9,041 statements to be verified.
+Table 8 shows some example triples in the DBpedia, while Table 9 are some example statements in the FactKG test set.
+The FactKG dataset is licensed with CC BY-NC-SA 4.0.
+
+## Appendix B Prompts
+In the query-to-pattern alignment stage, Table 10 shows the prompt for MetaQA dataset, and Table 11 shows the prompt for FactKG dataset. For verbalized subgraph-augmented generation, Table 12 shows the prompt for MetaQA dataset, and Table 13 shows the prompt for FactKG dataset.
+
+## Appendix C Implementations for Approaches
+All programs are implemented with Python. Experiments are run with 1 NVIDIA A6000-48G GPU, employing the 4-bit quantized llama3 70B model within the Ollama framework.
+We use the Nomic embedding model Nussbaum et al. ( 2024 ) , which generates 768-dim semantic embeddings for nodes and relations.
+For retrieving similar nodes (resp. relations), we use HNSW Malkov and Yashunin ( 2018 ) algorithm implemented by Milvus vector database Wang et al. ( 2021 ) , with maximum degree M = 64 M=64 , e ​ f ​ C ​ o ​ n ​ s ​ t ​ r ​ u ​ c ​ t ​ i ​ o ​ n = 512 efConstruction=512 and e ​ f ​ S ​ e ​ a ​ r ​ c ​ h = 8 ∗ k ( n ) efSearch=8*k^{(n)} (resp. e ​ f ​ S ​ e ​ a ​ r ​ c ​ h = 8 ∗ k ( r ) efSearch=8*k^{(r)} ). By default, we use k = 3 k=3 and 12 12 -shot in-context learning throughout all experiments, except for the ablation studies in Section 6.5 .
+For MetaQA dataset, we use k ( n ) = k ( r ) = 16 k^{(n)}=k^{(r)}=16 by default.
+For the task of fact verification using FactKG dataset, we use k ( n ) = 16384 k^{(n)}=16384 and k ( r ) = 512 k^{(r)}=512 by default, except for the grid search that evaluates the retrieval efficiency in Section 6.6 .
+Moreover, for FactKG dataset, we further utilize the entity type associated with the entity nodes in DBpedia.
+Specifically, we construct a mapping that maps a type like “person” or “organization” to all its entity nodes.
+Then, for unknown entities in the pattern graph, such as “UNKNONWN person 1”, we search for the top- k ( t ) k^{(t)} similar types, then use all nodes with such similar types as the candidate nodes in the retrieval algorithm.
+By default, we set k ( t ) = 16 k^{(t)}=16 . For pre-trained LLMs including ChatGPT OpenAI ( 2024 ) and Llama 3 70B Dubey et al. ( 2024 ) without training or augmented knowledge, we also use 12 shots in-context learning for fair comparison.
+For Llama 3 70B, experiments are run with 1 NVIDIA A6000-48G GPU, employing the 4-bit quantized model within the Ollama framework.
+The license of Llama 3 70B can be found at https://www.llama.com/llama3/license/ . For evaluation, we use 1 NVIDIA A6000-48G GPU with the 4-bit quantized Llama3 70B model within the Ollama framework.
+We also use 12-shot in-context learning, and all other parameters are the same as their default setting Kim et al. ( 2023a ) . Experiments were conducted on 1 NVIDIA A6000-48G GPU system.
+Aligned with their settings Liu et al. ( 2024 ) , it involves fine-tuning a 66M-parameter DstilBert model with the AdamW optimizer at a learning rate of 2 ​ e − 6 2e-6 and a batch size of 60 60 .
+For fairness, we also use 12-shot in-context learning in the prompt.
+And we also use Llama 3 70B as the LLM, using the 4-bit quantized model within the Ollama framework. Experiments are performed on a system with 6 NVIDIA A6000-48G GPUs.
+The base LLM is the 4-bit quantized llama3 70B with frozen parameters.
+The Graph Transformer served as the GNN, configured with 4 layers, 4 attention heads, and a 1024-dimensional hidden layer.
+During training, we use the AdamW optimizer, a batch size of 4, and 10 epochs, with early stopping after 2 epochs.
+All the other parameters are the same with their default settings He et al. ( 2024 ) . For evaluation, we use 1 NVIDIA A6000-48G GPU with the 4-bit quantized Llama3 70B model within the Ollama framework.
+Aligned with their recommended setting Baek et al. ( 2023 ) , we retrieve top-10 similar triples using MPNet as the retrieval model.
+And their prompt follows a zero-shot approach.
+
+## Appendix D Detailed Error Analysis
+We manually categorize all the encountered errors of the SimGRAG method in our experiments. The errors occurring during the query-to-pattern alignment step are defined as: LLM fails to follow the given instructions and examples.
+For example, for the query “The lady Anne Monson was born in the Darlington location of the ITL?” from FactKG dataset, the LLM gives the pattern graph with only one triple “(’Anne Monson’, ’born in’, ’Darlington’)”, which is not aligned with the query text. The error occurred during the subgraph-augmented generation step is defined as that given the correct retrieved subgraph, the LLM fails to provide the final correct response.
+For example, for the question “what films did Lucky McKee star in” from the MetaQA dataset, correct subgraphs of “[(’Lucky McKee’, ’starred_actors’, ’Roman’)]” is successfully retrieved, along with the two subgraphs with lower GSD (“[(’Lucky McKee’, ’directed_by’, ’All Cheerleaders Die’)]” and “[(’Lucky McKee’, ’directed_by’, ’May’)]”).
+However, the LLM gives the final response of “According to the evidences, there is no direct connection between Lucky McKee and a film they starred in. The graphs only mention that Lucky McKee directed films (’All Cheerleaders Die’ and ’May’), but do not provide information about the films they acted in.” Errors occurring during the pattern-to-subgraph alignment phase are defined as: LLM follows the given instructions and examples to generate a satisfactory pattern graph, but the retrieval algorithm fails to retrieve the ground-truth subgraph for the query.
+It is because the ground-truth subgraphs have different structures and thus cannot be successfully aligned with the ground-truth subgraphs.
+For example, for the query “A food is classed as a Dessert and can be served warm (freshly baked) or cold.”,
+the LLM-generated pattern graph is “[(’UNKNOWN food 1’, ’classed as’, ’Dessert’), (’UNKNOWN food 1’, ’served’, ’"warm"’), (’UNKNOWN food 1’, ’served’, ’"cold"’)]”.
+However, the ground-truth subgraphs have the structure like “[(’The food name’, ’classed as’, ’Dessert’), (’The food name’, ’served’, ’"warm (freshly baked) or cold"’)]”.
+
+## Appendix E Parameters for Grid Search
+We conduct the grid search for evaluating the top- k k retrieval algorithm and its optimized one on the FactKG dataset using DBpedia knowledge graph.
+We fix k = 1 k=1 and try all combinations of the other parameters k ( n ) ∈ { 128,256,512 , 1024 , 2048 , 4096 , 8192 , 16384 } k^{(n)}\in\{128,256,512,1024,2048,4096,8192,16384\} , k ( r ) ∈ { 128,256,512 } k^{(r)}\in\{128,256,512\} , k ( t ) ∈ { 1 , 2 , 4 , 8 , 16 } k^{(t)}\in\{1,2,4,8,16\} .
+For 100 queries, any program run out of the time limit of 10,000 seconds will be terminated and not reported.
+In Figure 5 , the point at retrieval Hits@1=1.0 is achieved by using k ( n ) = 16384 k^{(n)}=16384 , k ( r ) = 512 k^{(r)}=512 and k ( t ) = 16 k^{(t)}=16 . [TABLE] You need to segment the given query then extract the potential knowledge graph structures. | Notes) | 1). Use the original description in the query with enough context, NEVER use unspecific words like ’in’, ’appear in’, ’for’, ’of’ etc. | 2). For nodes or relations that are unknown, you can use the keyword ’UNKNOWN’ with a unique ID, e.g., ’UNKNOWN artist 1’, ’UNKNOWN relation 1’. | 3). Return the segmented query and extracted graph structures strictly following the format: | {
+"divided": [
+"segment 1",
+…
+],
+"triples": [
+("head", "relation", "tail"),
+…
+]
+} | 4). NEVER provide extra descriptions or explanations, such as something like ’Here is the extracted knowledge graph structure’. | Examples) | 1. query: "the actor in Flashpoint also appears in which films" | output: { | "divided": [ | "the actor in Flashpoint", | "this actor also appears in another films", | ], | "triples": [ | ("UNKNOWN actor 1", "actor of", "Flashpoint"), | ("UNKNOWN actor 1", "actor of", "UNKNOWN film 1"), | ] | } | 2. query: … | output: … | Your task) | Please read and follow the above instructions and examples step by step | query: {{QUERY}} [TABLE] You need to segment the given query then extract the potential knowledge graph structures. | Notes) | 1). Use the original description in the query with enough context, NEVER use unspecific words like ’in’, ’appear in’, ’for’, ’of’ etc. | 2). For nodes or relations that are unknown, you can use the keyword ’UNKNOWN’ with a unique ID, e.g., ’UNKNOWN artist 1’, ’UNKNOWN relation 1’. | 3). Return the segmented query and extracted graph structures strictly following the format: | {
+"divided": [
+"segment 1",
+…
+],
+"triples": [
+("head", "relation", "tail"),
+…
+]
+} | 4). NEVER provide extra descriptions or explanations, such as something like ’Here is the extracted knowledge graph structure’. | Examples) | 1. query: "The College of William and Mary is the owner of the Alan B. Miller Hall, that is situated in Virginia." | output: { | "divided": [ | "The College of William and Mary is the owner of the Alan B. Miller Hall", | "Alan B. Miller Hall is situated Virginia", | ], | "triples": [ | ("The College of William and Mary", "owner", "Alan B. Miller Hall"), | ("Alan B. Miller Hall", "situated in", "Virginia"), | ] | } | 2. query: … | output: … | Your task) | Please read and follow the above instructions and examples step by step | query: {{QUERY}} [TABLE] Please answer the question based on the given evidences from a knowledge graph. | Notes) | 1). Use the original text in the valid evidences as answer output, NEVER rephrase or reformat them. | 2). There may be different answers for different evidences. Return all possible answer for every evidence graph, except for those that are obviously not aligned with the query. | 3). You should provide a brief reason with several words, then tell that the answer. | Examples) | 1. query: "who wrote films that share actors with the film Anastasia?" | evidences: { | "graph [1]": [ | ("Anastasia", "starred_actors", "Ingrid Bergman"), | ("Spellbound", "starred_actors", "Ingrid Bergman"), | ("Spellbound", "written_by", "Ben Hecht"), | ], | "graph [2]":[ | ("Anastasia", "starred_actors", "John Cusack"), | ("Floundering", "starred_actors", "John Cusack"), | ("Floundering", "written_by", "Peter McCarthy"), | ] | } | answer: According to graphs [1][2], the writter is Ben Hecht or Peter McCarthy. 2. query: … | evidences: { | output: … | Your task) | Please read and follow the above instructions and examples step by step | query: {{QUERY}} | evidences: {{RETRIEVED SUBGRAPHS}} [TABLE] Please verify the statement based on the given evidences from a knowledge graph. | Notes) | 1). If there is any evidence that completely supports the statement, the answer is ’True’, otherwise is ’False’. | 2). For questions like ’A has a wife’, if there is any evidence that A has a spouse with any name, the answer is ’True’. | 3). You should provide a brief reason with several words, then tell that the answer is ’True’ or ’False’. | Examples) | 1. query: "Mick Walker (footballer, born 1940) is the leader of 1993–94 Notts County F.C. season." | evidences: { | "graph [1]": [ | (’Mick Walker (footballer, born 1940)’, ’manager’, ’1993–94 Notts County F.C. season’), | (’Mick Walker (footballer, born 1940)’, ’birthDate’, ’"1940-11-27"’), | ], | "graph [2]":[ | (’Mick Walker (footballer, born 1940)’, ’manager’, ’1994–95 Notts County F.C. season’), | (’Mick Walker (footballer, born 1940)’, ’birthDate’, ’"1940-11-27"’) | ] | } | answer: As graphs [1][2] say that Mick Walker is the manager but not the leader, the answer is False. 2. query: … | evidences: { | output: … | Your task) | Please read and follow the above instructions and examples step by step | query: {{QUERY}} | evidences: {{RETRIEVED SUBGRAPHS}} [FIGURE] Table 10: The query-to-pattern alignment prompt used in MetaQA dataset. [FIGURE] Table 11: The query-to-pattern alignment prompt used in FactKG dataset. [FIGURE] Table 12: The verbalized subgraph-augemented generation prompt used in MetaQA dataset. [FIGURE] Table 13: The verbalized subgraph-augemented generation prompt used in FactKG dataset.
+
+## References
+[1] Agarwal et al. (2024) Rishabh Agarwal, Avi Singh, Lei M Zhang, Bernd Bohnet, Luis Rosias, Stephanie
+Chan, Biao Zhang, Ankesh Anand, Zaheer Abbas, Azade Nova, et al. 2024. Many-shot in-context learning. arXiv preprint arXiv:2404.11018 .
+[2] Baek et al. (2023) Jinheon Baek, Alham Fikri Aji, and Amir Saffari. 2023. Knowledge-augmented language model prompting for zero-shot knowledge
+graph question answering. In Proceedings of the 1st Workshop on Natural Language
+Reasoning and Structured Explanations (NLRSE) , pages 78–106, Toronto,
+Canada. Association for Computational Linguistics.
+[3] Blumenthal (1953) Leonard M. Blumenthal. 1953. Theory and Applications of Distance Geometry . Oxford, at the Clarendon Press, Oxford, UK.
+[4] Chen et al. (2023) Jianlv Chen, Shitao Xiao, Peitian Zhang, Kun Luo, Defu Lian, and Zheng Liu.
+2023. Bge m3-embedding:
+Multi-lingual, multi-functionality, multi-granularity text embeddings through
+self-knowledge distillation . Preprint , arXiv:2309.07597.
+[5] Cheng et al. (2023) Xin Cheng, Di Luo, Xiuying Chen, Lemao Liu, Dongyan Zhao, and Rui Yan. 2023. Lift yourself up: Retrieval-augmented text generation with
+self-memory. In Advances in Neural Information Processing Systems ,
+volume 36, pages 43780–43799. Curran Associates, Inc.
+[6] Dubey et al. (2024) Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad
+Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Amy Yang, Angela Fan,
+et al. 2024. The llama 3 herd of models. arXiv preprint arXiv:2407.21783 .
+[7] Fan et al. (2024) Wenqi Fan, Shijie Wang, Jiani Huang, Zhikai Chen, Yu Song, Wenzhuo Tang, Haitao
+Mao, Hui Liu, Xiaorui Liu, Dawei Yin, et al. 2024. Graph machine learning in the era of large language models (llms). arXiv preprint arXiv:2404.14928 .
+[8] Gao et al. (2023) Yunfan Gao, Yun Xiong, Xinyu Gao, Kangxiang Jia, Jinliu Pan, Yuxi Bi, Yi Dai,
+Jiawei Sun, and Haofen Wang. 2023. Retrieval-augmented generation for large language models: A survey. arXiv preprint arXiv:2312.10997 .
+[9] He et al. (2021) Gaole He, Yunshi Lan, Jing Jiang, Wayne Xin Zhao, and Ji-Rong Wen. 2021. Improving multi-hop knowledge base question answering by learning
+intermediate supervision signals. In Proceedings of the 14th ACM international conference on web
+search and data mining , pages 553–561.
+[10] He et al. (2024) Xiaoxin He, Yijun Tian, Yifei Sun, Nitesh V Chawla, Thomas Laurent, Yann LeCun,
+Xavier Bresson, and Bryan Hooi. 2024. G-retriever: Retrieval-augmented generation for textual graph
+understanding and question answering. arXiv preprint arXiv:2402.07630 .
+[11] Ji et al. (2022) Shaoxiong Ji, Shirui Pan, Erik Cambria, Pekka Marttinen, and Philip S. Yu.
+2022. A survey on knowledge graphs: Representation, acquisition, and
+applications. IEEE Transactions on Neural Networks and Learning Systems ,
+33(2):494–514.
+[12] Jiang et al. (2022) Jinhao Jiang, Kun Zhou, Wayne Xin Zhao, and Ji-Rong Wen. 2022. UniKGQA: Unified retrieval and reasoning for solving multi-hop
+question answering over knowledge graph. arXiv preprint arXiv:2212.00959 .
+[13] Jin et al. (2024) Bowen Jin, Gang Liu, Chi Han, Meng Jiang, Heng Ji, and Jiawei Han. 2024. Large language models on graphs: A comprehensive survey. IEEE Transactions on Knowledge and Data Engineering .
+[14] Kim et al. (2023a) Jiho Kim, Yeonsu Kwon, Yohan Jo, and Edward Choi. 2023a. Kg-gpt: A general framework for reasoning on knowledge graphs using
+large language models. arXiv preprint arXiv:2310.11220 .
+[15] Kim et al. (2023b) Jiho Kim, Sungjin Park, Yeonsu Kwon, Yohan Jo, James Thorne, and Edward Choi.
+2023b. FactKG: Fact verification via reasoning on knowledge graphs. In Proceedings of the 61st Annual Meeting of the Association
+for Computational Linguistics (Volume 1: Long Papers) , pages 16190–16206.
+Association for Computational Linguistics.
+[16] Lee et al. (2012) Jinsoo Lee, Wook-Shin Han, Romans Kasperovics, and Jeong-Hoon Lee. 2012. An in-depth
+comparison of subgraph isomorphism algorithms in graph databases . Proc. VLDB Endow. , 6(2):133–144.
+[17] Lehmann et al. (2015) Jens Lehmann, Robert Isele, Max Jakob, Anja Jentzsch, Dimitris Kontokostas,
+Pablo N Mendes, Sebastian Hellmann, Mohamed Morsey, Patrick Van Kleef,
+Sören Auer, et al. 2015. Dbpedia–a large-scale, multilingual knowledge base extracted from
+wikipedia. Semantic web , 6(2):167–195.
+[18] Li et al. (2024a) Jinpeng Li, Hang Yu, Xiangfeng Luo, and Qian Liu. 2024a. COSIGN: Contextual facts guided generation for knowledge graph
+completion. In Proceedings of the 2024 Conference of the North American
+Chapter of the Association for Computational Linguistics: Human Language
+Technologies (Volume 1: Long Papers) , pages 1669–1682. Association for
+Computational Linguistics.
+[19] Li and Li (2023) Xianming Li and Jing Li. 2023. Angle-optimized text embeddings. ArXiv , abs/2309.12871.
+[20] Li et al. (2024b) Yuhan Li, Zhixun Li, Peisong Wang, Jia Li, Xiangguo Sun, Hong Cheng, and
+Jeffrey Xu Yu. 2024b. A survey of graph meets large language model: Progress and future
+directions. In Proceedings of the Thirty-Third International Joint
+Conference on Artificial Intelligence, IJCAI-24 , pages 8123–8131.
+International Joint Conferences on Artificial Intelligence Organization.
+[21] Liu et al. (2024) Haochen Liu, Song Wang, Yaochen Zhu, Yushun Dong, and Jundong Li. 2024. Knowledge graph-enhanced large language models via path selection. arXiv preprint arXiv:2406.13862 .
+[22] Ma et al. (2023) Xinbei Ma, Yeyun Gong, Pengcheng He, Hai Zhao, and Nan Duan. 2023. Query rewriting for
+retrieval-augmented large language models . Preprint , arXiv:2305.14283.
+[23] Malkov and Yashunin (2018) Yu A Malkov and Dmitry A Yashunin. 2018. Efficient and robust approximate nearest neighbor search using
+hierarchical navigable small world graphs. IEEE transactions on pattern analysis and machine
+intelligence , 42(4):824–836.
+[24] Mao et al. (2024) Qiheng Mao, Zemin Liu, Chenghao Liu, Zhuo Li, and Jianling Sun. 2024. Advancing graph representation learning with large language models: A
+comprehensive survey of techniques. arXiv preprint arXiv:2402.05952 .
+[25] Minaee et al. (2024) Shervin Minaee, Tomas Mikolov, Narjes Nikzad, Meysam Chenaghlu, Richard Socher,
+Xavier Amatriain, and Jianfeng Gao. 2024. Large language models: A
+survey . Preprint , arXiv:2402.06196.
+[26] Nussbaum et al. (2024) Zach Nussbaum, John X Morris, Brandon Duderstadt, and Andriy Mulyar. 2024. Nomic embed: Training a reproducible long context text embedder. arXiv preprint arXiv:2402.01613 .
+[27] OpenAI (2024) OpenAI. 2024. Chatgpt: A language model by openai. https://openai.com/index/chatgpt/ .
+[28] Pan et al. (2023) Jeff Z. Pan, Simon Razniewski, Jan-Christoph Kalo, Sneha Singhania, Jiaoyan
+Chen, Stefan Dietze, Hajira Jabeen, Janna Omeliyanenko, Wen Zhang, Matteo
+Lissandrini, Russa Biswas, Gerard de Melo, Angela Bonifati, Edlira Vakaj,
+Mauro Dragoni, and Damien Graux. 2023. Large Language Models and Knowledge Graphs: Opportunities and
+Challenges. Transactions on Graph Data and Knowledge , 1(1):2:1–2:38.
+[29] Pan et al. (2024) Shirui Pan, Linhao Luo, Yufei Wang, Chen Chen, Jiapu Wang, and Xindong Wu.
+2024. Unifying large language models and knowledge graphs: A roadmap. IEEE Transactions on Knowledge and Data Engineering ,
+36(7):3580–3599.
+[30] Peng et al. (2024) Boci Peng, Yun Zhu, Yongchao Liu, Xiaohe Bo, Haizhou Shi, Chuntao Hong, Yan
+Zhang, and Siliang Tang. 2024. Graph retrieval-augmented generation: A survey. arXiv preprint arXiv:2408.08921 .
+[31] Saxena et al. (2020) Apoorv Saxena, Aditay Tripathi, and Partha Talukdar. 2020. Improving multi-hop question answering over knowledge graphs using
+knowledge base embeddings. In Proceedings of the 58th annual meeting of the association
+for computational linguistics , pages 4498–4507.
+[32] Sun and Luo (2020) Shixuan Sun and Qiong Luo. 2020. In-memory subgraph
+matching: An in-depth study . In Proceedings of the 2020 ACM SIGMOD International Conference
+on Management of Data , page 1083–1098.
+[33] Wang et al. (2021) Jianguo Wang, Xiaomeng Yi, Rentong Guo, Hai Jin, Peng Xu, Shengjun Li, Xiangyu
+Wang, Xiangzhou Guo, Chengming Li, Xiaohai Xu, Kun Yu, Yuxing Yuan, Yinghao
+Zou, Jiquan Long, Yudong Cai, Zhenxiang Li, Zhifeng Zhang, Yihua Mo, Jun Gu,
+Ruiyi Jiang, Yi Wei, and Charles Xie. 2021. Milvus: A purpose-built vector data management system. In Proceedings of the 2021 International Conference on
+Management of Data , SIGMOD ’21, page 2614–2627. Association for Computing
+Machinery.
+[34] Wang et al. (2024a) Lei Wang, Chen Ma, Xueyang Feng, Zeyu Zhang, Hao Yang, Jingsen Zhang, Zhiyuan
+Chen, Jiakai Tang, Xu Chen, Yankai Lin, Wayne Xin Zhao, Zhewei Wei, and
+Jirong Wen. 2024a. A survey on large language model based autonomous agents. Frontiers of Computer Science , 18(6).
+[35] Wang et al. (2024b) Yaoke Wang, Yun Zhu, Wenqiao Zhang, Yueting Zhuang, Liyunfei Liyunfei, and
+Siliang Tang. 2024b. Bridging local details and global context in text-attributed graphs. In Proceedings of the 2024 Conference on Empirical Methods in
+Natural Language Processing , pages 14830–14841, Miami, Florida, USA.
+Association for Computational Linguistics.
+[36] Xie et al. (2022) Xin Xie, Ningyu Zhang, Zhoubo Li, Shumin Deng, Hui Chen, Feiyu Xiong, Mosha
+Chen, and Huajun Chen. 2022. From discrimination to generation: Knowledge graph completion with
+generative transformer. In Companion Proceedings of the Web Conference 2022 , WWW ’22,
+page 162–165. Association for Computing Machinery.
+[37] Yang et al. (2024) Linyao Yang, Hongyang Chen, Zhao Li, Xiao Ding, and Xindong Wu. 2024. Give us the facts: Enhancing large language models with knowledge
+graphs for fact-aware language modeling. IEEE Transactions on Knowledge and Data Engineering .
+[38] Zhang et al. (2023) Yue Zhang, Yafu Li, Leyang Cui, Deng Cai, Lemao Liu, Tingchen Fu, Xinting
+Huang, Enbo Zhao, Yu Zhang, Yulong Chen, Longyue Wang, Anh Tuan Luu, Wei Bi,
+Freda Shi, and Shuming Shi. 2023. Siren’s song in the ai
+ocean: A survey on hallucination in large language models . Preprint , arXiv:2309.01219.
+[39] Zhang et al. (2018) Yuyu Zhang, Hanjun Dai, Zornitsa Kozareva, Alexander Smola, and Le Song. 2018. Variational reasoning for question answering with knowledge graph. In Proceedings of the AAAI conference on artificial
+intelligence , volume 32.
+[40] Zhang et al. (2024) Zhijie Zhang, Yujie Lu, Weiguo Zheng, and Xuemin Lin. 2024. A comprehensive survey and
+experimental study of subgraph matching: Trends, unbiasedness, and
+interaction . Proc. ACM Manag. Data , 2(1).
+[41] Zhang et al. (2020) Zhiyuan Zhang, Xiaoqian Liu, Yi Zhang, Qi Su, Xu Sun, and Bin He. 2020. Pretrain-KGE: Learning knowledge representation from pretrained
+language models. In Findings of the Association for Computational Linguistics:
+EMNLP 2020 , pages 259–266. Association for Computational Linguistics.
+[42] Zhao et al. (2024) Penghao Zhao, Hailin Zhang, Qinhan Yu, Zhengren Wang, Yunteng Geng, Fangcheng
+Fu, Ling Yang, Wentao Zhang, Jie Jiang, and Bin Cui. 2024. Retrieval-augmented
+generation for ai-generated content: A survey . Preprint , arXiv:2402.19473.
+[43] Zhao et al. (2023) Wayne Xin Zhao, Kun Zhou, Junyi Li, Tianyi Tang, Xiaolei Wang, Yupeng Hou,
+Yingqian Min, Beichen Zhang, Junjie Zhang, Zican Dong, Yifan Du, Chen Yang,
+Yushuo Chen, Zhipeng Chen, Jinhao Jiang, Ruiyang Ren, Yifan Li, Xinyu Tang,
+Zikang Liu, Peiyu Liu, Jian-Yun Nie, and Ji-Rong Wen. 2023. A survey of large language
+models . Preprint , arXiv:2303.18223.
+[44] Zhou et al. (2019) Jie Zhou, Xu Han, Cheng Yang, Zhiyuan Liu, Lifeng Wang, Changcheng Li, and
+Maosong Sun. 2019. GEAR: Graph-based evidence aggregating and reasoning for fact
+verification. arXiv preprint arXiv:1908.01843 .
+[45] Zhu et al. (2024a) Yun Zhu, Yaoke Wang, Haizhou Shi, and Siliang Tang. 2024a. Efficient tuning and inference for large language models on textual
+graphs. In Proceedings of the Thirty-Third International Joint
+Conference on Artificial Intelligence, IJCAI-24 , pages 5734–5742.
+International Joint Conferences on Artificial Intelligence Organization.
+[46] Zhu et al. (2024b) Yuqi Zhu, Xiaohan Wang, Jing Chen, Shuofei Qiao, Yixin Ou, Yunzhi Yao, Shumin
+Deng, Huajun Chen, and Ningyu Zhang. 2024b. LLMs for knowledge graph
+construction and reasoning: Recent capabilities and future opportunities . Preprint , arXiv:2305.13168.

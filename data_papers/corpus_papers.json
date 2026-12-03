@@ -1,0 +1,2251 @@
+{
+ "source": "arXiv (api + ar5iv HTML, PDF fallback)",
+ "license_note": "Only papers whose licence permits redistribution with attribution are kept: arXiv non-exclusive-distrib 1.0 and CC variants.",
+ "retrieved": "2026-12-02",
+ "documents": [
+  {
+   "id": "2005.11401",
+   "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "authors": [
+    "Patrick Lewis",
+    "Ethan Perez",
+    "Aleksandra Piktus",
+    "Fabio Petroni",
+    "Vladimir Karpukhin",
+    "Naman Goyal",
+    "Heinrich K\u00fcttler",
+    "Mike Lewis",
+    "Wen-tau Yih",
+    "Tim Rockt\u00e4schel",
+    "Sebastian Riedel",
+    "Douwe Kiela"
+   ],
+   "year": "2020",
+   "categories": [
+    "cs.CL",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2005.11401.txt",
+   "bytes": 70684,
+   "chars": 70205,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Methods",
+    "3 Experiments",
+    "4 Results",
+    "5 Related Work",
+    "6 Discussion",
+    "Broader Impact",
+    "Acknowledgments",
+    "Appendix A Implementation Details",
+    "Appendix B Human Evaluation",
+    "Appendix C Training setup Details",
+    "Appendix D Further Details on Open-Domain QA",
+    "Appendix E Further Details on FEVER",
+    "Appendix F Null Document Probabilities",
+    "Appendix G Parameters",
+    "Appendix H Retrieval Collapse",
+    "Appendix I Number of instances per dataset"
+   ],
+   "source": "ar5iv",
+   "foundation": true
+  },
+  {
+   "id": "2004.04906",
+   "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+   "authors": [
+    "Vladimir Karpukhin",
+    "Barlas O\u011fuz",
+    "Sewon Min",
+    "Patrick Lewis",
+    "Ledell Wu",
+    "Sergey Edunov",
+    "Danqi Chen",
+    "Wen-tau Yih"
+   ],
+   "year": "2020",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2004.04906.txt",
+   "bytes": 60135,
+   "chars": 59572,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Background",
+    "3 Dense Passage Retriever (DPR)",
+    "4 Experimental Setup",
+    "5 Experiments: Passage Retrieval",
+    "6 Experiments: Question Answering",
+    "7 Related Work",
+    "8 Conclusion",
+    "Acknowledgments",
+    "Appendix A Distant Supervision",
+    "Appendix B Alternative Similarity Functions & Triplet Loss",
+    "Appendix C Qualitative Analysis",
+    "Appendix D Joint Training of Retriever and Reader"
+   ],
+   "source": "ar5iv",
+   "foundation": true
+  },
+  {
+   "id": "2007.01282",
+   "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+   "authors": [
+    "Gautier Izacard",
+    "Edouard Grave"
+   ],
+   "year": "2020",
+   "categories": [
+    "cs.CL",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2007.01282.txt",
+   "bytes": 23833,
+   "chars": 23701,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related work",
+    "3 Method",
+    "4 Experiments",
+    "5 Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": true
+  },
+  {
+   "id": "2002.08909",
+   "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+   "authors": [
+    "Kelvin Guu",
+    "Kenton Lee",
+    "Zora Tung",
+    "Panupong Pasupat",
+    "Ming-Wei Chang"
+   ],
+   "year": "2020",
+   "categories": [
+    "cs.CL",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2002.08909.txt",
+   "bytes": 57635,
+   "chars": 55622,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Background",
+    "3 Approach",
+    "4 Experiments",
+    "5 Discussion and Related Work",
+    "6 Future Work",
+    "Appendix A Derivation of the gradient with respect to the knowledge retriever",
+    "Appendix B Connection between REALM and supervised learning",
+    "Appendix C Adapting to new knowledge",
+    "Appendix D Retrieval Utility"
+   ],
+   "source": "ar5iv",
+   "foundation": true
+  },
+  {
+   "id": "2212.10496",
+   "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+   "authors": [
+    "Luyu Gao",
+    "Xueguang Ma",
+    "Jimmy Lin",
+    "Jamie Callan"
+   ],
+   "year": "2022",
+   "categories": [
+    "cs.IR",
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2212.10496.txt",
+   "bytes": 42548,
+   "chars": 42142,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Works",
+    "3 Methodology",
+    "4 Experiments",
+    "5 Analysis",
+    "6 Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": true
+  },
+  {
+   "id": "2208.03299",
+   "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models",
+   "authors": [
+    "Gautier Izacard",
+    "Patrick Lewis",
+    "Maria Lomeli",
+    "Lucas Hosseini",
+    "Fabio Petroni",
+    "Timo Schick",
+    "Jane Dwivedi-Yu",
+    "Armand Joulin",
+    "Sebastian Riedel",
+    "Edouard Grave"
+   ],
+   "year": "2022",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2208.03299.txt",
+   "bytes": 129320,
+   "chars": 128432,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Method",
+    "3 Related work",
+    "4 Experiments",
+    "5 Analysis",
+    "6 Discussion",
+    "Appendix A Training details and additional results"
+   ],
+   "source": "ar5iv",
+   "foundation": true
+  },
+  {
+   "id": "2310.11511",
+   "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+   "authors": [
+    "Akari Asai",
+    "Zeqiu Wu",
+    "Yizhong Wang",
+    "Avirup Sil",
+    "Hannaneh Hajishirzi"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2310.11511.txt",
+   "bytes": 211514,
+   "chars": 210728,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Self-Rag : Learning to Retrieve, Generate and Critique",
+    "4 Experiments",
+    "5 Results and Analysis",
+    "6 Conclusion",
+    "Ethical Concerns",
+    "Appendix A Self-Rag Details",
+    "Appendix B Experimental Details",
+    "Appendix C Results",
+    "Appendix D Full List of Instructions and Demonstrations for GPT-4"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2308.09687",
+   "title": "Graph of Thoughts: Solving Elaborate Problems with Large Language Models",
+   "authors": [
+    "Maciej Besta",
+    "Nils Blach",
+    "Ales Kubicek",
+    "Robert Gerstenberger",
+    "Michal Podstawski",
+    "Lukas Gianinazzi",
+    "Joanna Gajda",
+    "Tomasz Lehmann",
+    "Hubert Niewiadomski",
+    "Piotr Nyczyk",
+    "Torsten Hoefler"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2308.09687.txt",
+   "bytes": 155187,
+   "chars": 153935,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Background & Notation",
+    "3 The GoT Framework",
+    "4 System Architecture & Extensibility",
+    "5 Example Use Cases",
+    "6 The Latency-Volume Tradeoff",
+    "7 Evaluation",
+    "8 Related Work",
+    "9 Conclusion",
+    "Acknowledgements",
+    "Appendix A Positive Score Evaluation",
+    "Appendix B Example Prompts - Sorting",
+    "Appendix C Example Prompts - Set Intersection",
+    "Appendix D Example Prompts - Keyword Counting",
+    "Appendix E Example Prompts - Document Merging",
+    "Appendix F Evaluation - GoT Configurations"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2308.09729",
+   "title": "MindMap: Knowledge Graph Prompting Sparks Graph of Thoughts in Large Language Models",
+   "authors": [
+    "Yilin Wen",
+    "Zifeng Wang",
+    "Jimeng Sun"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2308.09729.txt",
+   "bytes": 58132,
+   "chars": 57471,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Method",
+    "4 Experiments",
+    "5 Conclusion",
+    "Appendix A Construction of Datasets",
+    "Appendix B Implementation of Knowledge Graph",
+    "Appendix C Implementation of Baselines",
+    "Appendix D Prompt Engine",
+    "Appendix E Evidence Subgraphs Exploration",
+    "Appendix F In-depth Analysis",
+    "Appendix G Pairwise Ranking Evaluation",
+    "Appendix H Limitations and Potential Risks"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2307.07697",
+   "title": "Think-on-Graph: Deep and Responsible Reasoning of Large Language Model on Knowledge Graph",
+   "authors": [
+    "Jiashuo Sun",
+    "Chengjin Xu",
+    "Lumingyuan Tang",
+    "Saizhuo Wang",
+    "Chen Lin",
+    "Yeyun Gong",
+    "Lionel M. Ni",
+    "Heung-Yeung Shum",
+    "Jian Guo"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2307.07697.txt",
+   "bytes": 94938,
+   "chars": 94034,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Methods",
+    "3 Experiments",
+    "4 Related Work",
+    "5 Conclusion",
+    "6 Acknowledgement",
+    "Appendix A Algorithm for ToG",
+    "Appendix B Additional Ablation Study and Experiment Analysis",
+    "Appendix C Dataset",
+    "Appendix D Case Study",
+    "Appendix E SPARQL and Prompts"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2305.09645",
+   "title": "StructGPT: A General Framework for Large Language Model to Reason over Structured Data",
+   "authors": [
+    "Jinhao Jiang",
+    "Kun Zhou",
+    "Zican Dong",
+    "Keming Ye",
+    "Wayne Xin Zhao",
+    "Ji-Rong Wen"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2305.09645.txt",
+   "bytes": 60387,
+   "chars": 59905,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Preliminary",
+    "4 Approach",
+    "5 Experiment",
+    "6 Conclusion",
+    "7 Limitations",
+    "Acknowledgments",
+    "Appendix A Experiment With Latest Version of LLM",
+    "Appendix B Case Study"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2312.06185",
+   "title": "KnowGPT: Knowledge Graph based Prompting for Large Language Models",
+   "authors": [
+    "Qinggang Zhang",
+    "Junnan Dong",
+    "Hao Chen",
+    "Daochen Zha",
+    "Zailiang Yu",
+    "Xiao Huang"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "CC0 1.0",
+   "file": "2312.06185.txt",
+   "bytes": 85259,
+   "chars": 84069,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Problem Statement",
+    "3 KnowGPT Framework",
+    "4 Experiments",
+    "5 Limitation",
+    "6 Conclusion",
+    "Appendix A Related Work",
+    "Appendix B Implementation Details",
+    "Appendix C Supplementary Results",
+    "Appendix D Broader Impacts"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2312.10997",
+   "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+   "authors": [
+    "Yunfan Gao",
+    "Yun Xiong",
+    "Xinyu Gao",
+    "Kangxiang Jia",
+    "Jinliu Pan",
+    "Yuxi Bi",
+    "Yi Dai",
+    "Jiawei Sun",
+    "Meng Wang",
+    "Haofen Wang"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2312.10997.txt",
+   "bytes": 114232,
+   "chars": 112063,
+   "sections": [
+    "Abstract",
+    "I. Introduction",
+    "II. Overview of RAG",
+    "III. Retrieval",
+    "IV. Generation",
+    "V. Augmentation process in RAG",
+    "VI. Task and Evaluation",
+    "VII. Discussion and Future Prospects",
+    "VIII. Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2306.04136",
+   "title": "Knowledge-Augmented Language Model Prompting for Zero-Shot Knowledge Graph Question Answering",
+   "authors": [
+    "Jinheon Baek",
+    "Alham Fikri Aji",
+    "Amir Saffari"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2306.04136.txt",
+   "bytes": 129798,
+   "chars": 129194,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Method",
+    "4 Experimental Setups",
+    "5 Experimental Results and Analyses",
+    "6 Conclusion",
+    "Limitations",
+    "Ethics Statement",
+    "Acknowledgements",
+    "Appendix A Additional Experimental Setups",
+    "Appendix B Additional Experiment Results",
+    "Appendix C Discussions on Prompt Design/Tuning"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2310.01061",
+   "title": "Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning",
+   "authors": [
+    "Linhao Luo",
+    "Yuan-Fang Li",
+    "Gholamreza Haffari",
+    "Shirui Pan"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2310.01061.txt",
+   "bytes": 104700,
+   "chars": 103013,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Preliminary",
+    "4 Approach",
+    "5 Experiment",
+    "6 Conclusion",
+    "Acknowledgments",
+    "Ethics Statement",
+    "Reproducibility Statement",
+    "Appendix A Appendix"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2308.11730",
+   "title": "Knowledge Graph Prompting for Multi-Document Question Answering",
+   "authors": [
+    "Yu Wang",
+    "Nedim Lipka",
+    "Ryan A. Rossi",
+    "Alexa Siu",
+    "Ruiyi Zhang",
+    "Tyler Derr"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2308.11730.txt",
+   "bytes": 69462,
+   "chars": 68953,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Notations",
+    "3 Knowledge Graph Construction",
+    "4 LLM-based KG Traversal Agent",
+    "5 Experiment",
+    "6 Related Work",
+    "7 Conclusion",
+    "Ethics Statement",
+    "Acknowledgements",
+    "8 Supplementary"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2305.06983",
+   "title": "Active Retrieval Augmented Generation",
+   "authors": [
+    "Zhengbao Jiang",
+    "Frank F. Xu",
+    "Luyu Gao",
+    "Zhiqing Sun",
+    "Qian Liu",
+    "Jane Dwivedi-Yu",
+    "Yiming Yang",
+    "Jamie Callan",
+    "Graham Neubig"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2305.06983.txt",
+   "bytes": 65705,
+   "chars": 64838,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Retrieval Augmented Generation",
+    "3 FLARE: Forward-Looking Active REtrieval Augmented Generation",
+    "4 Multi-time Retrieval Baselines",
+    "5 Experimental Setup",
+    "6 Experimental Results",
+    "7 Related Work",
+    "8 Conclusion",
+    "9 Limitations",
+    "Acknowledgements",
+    "Appendix A FLARE Implementation Details",
+    "Appendix B Datasets and Settings",
+    "Appendix C Hyperparameters",
+    "Appendix D Prompts and Few-shot exemplars"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2306.04009",
+   "title": "Triggering Multi-Hop Reasoning for Question Answering in Language Models using Soft Prompts and Random Walks",
+   "authors": [
+    "Kanishka Misra",
+    "Cicero Nogueira dos Santos",
+    "Siamak Shakeri"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2306.04009.txt",
+   "bytes": 49611,
+   "chars": 49226,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Method",
+    "3 Experimental Setup",
+    "4 Experiments and Findings 2 2 2 Training details for all experiments can be found in Appendix A .",
+    "5 Conclusion",
+    "Limitations",
+    "Acknowledgments",
+    "Appendix A Training and Experiment Details",
+    "Appendix B Additional Analyses",
+    "Appendix C Templates for constructing 1WikiHopQA"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2309.01431",
+   "title": "Benchmarking Large Language Models in Retrieval-Augmented Generation",
+   "authors": [
+    "Jiawei Chen",
+    "Hongyu Lin",
+    "Xianpei Han",
+    "Le Sun"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2309.01431.txt",
+   "bytes": 54751,
+   "chars": 54362,
+   "sections": [
+    "Abstract",
+    "Introduction",
+    "Related work",
+    "Retrieval-Augmented Generation Benchmark",
+    "Experiments",
+    "Conclusion",
+    "Acknowledgements"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2309.15217",
+   "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+   "authors": [
+    "Shahul Es",
+    "Jithin James",
+    "Luis Espinosa-Anke",
+    "Steven Schockaert"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2309.15217.txt",
+   "bytes": 33022,
+   "chars": 32863,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Evaluation Strategies",
+    "4 The WikiEval Dataset",
+    "5 Experiments",
+    "6 Conclusions",
+    "Appendix A Examples from WikiEval"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2311.09476",
+   "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+   "authors": [
+    "Jon Saad-Falcon",
+    "Omar Khattab",
+    "Christopher Potts",
+    "Matei Zaharia"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2311.09476.txt",
+   "bytes": 71150,
+   "chars": 70770,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 ARES",
+    "4 Experiments",
+    "5 Results & Analysis",
+    "6 Conclusion",
+    "7 Limitations",
+    "Appendix A Appendix"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2312.07559",
+   "title": "PaperQA: Retrieval-Augmented Generative Agent for Scientific Research",
+   "authors": [
+    "Jakub L\u00e1la",
+    "Odhran O'Donoghue",
+    "Aleksandar Shtedritski",
+    "Sam Cox",
+    "Samuel G. Rodriques",
+    "Andrew D. White"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2312.07559.txt",
+   "bytes": 65859,
+   "chars": 65517,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Works",
+    "3 Method",
+    "4 The LitQA Dataset",
+    "5 Experiments",
+    "6 Limitations",
+    "7 Conclusion",
+    "Appendix A PaperQA Implementation Details",
+    "Appendix B AutoGPT Implementation Details",
+    "Appendix C Paper Retrieval Evaluation",
+    "Appendix D Hallucination Dataset",
+    "Appendix E Evaluations on Standard QA Benchmarks",
+    "Appendix F Quality of Discovered Evidence",
+    "Appendix G Impact of Parametric Knowledge"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2311.08377",
+   "title": "Learning to Filter Context for Retrieval-Augmented Generation",
+   "authors": [
+    "Zhiruo Wang",
+    "Jun Araki",
+    "Zhengbao Jiang",
+    "Md Rizwan Parvez",
+    "Graham Neubig"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "CC BY-SA 4.0",
+   "file": "2311.08377.txt",
+   "bytes": 52358,
+   "chars": 51591,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Generation with Filtered Contexts",
+    "3 Knowledge-Intensive Language Tasks",
+    "4 Experiments and Analysis",
+    "5 Comparing Context Filtering Strategies",
+    "6 Generation with Multiple Passages",
+    "7 Related Work",
+    "8 Conclusion and Future Work",
+    "Limitations",
+    "Acknowledgements"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2306.08302",
+   "title": "Unifying Large Language Models and Knowledge Graphs: A Roadmap",
+   "authors": [
+    "Shirui Pan",
+    "Linhao Luo",
+    "Yufei Wang",
+    "Chen Chen",
+    "Jiapu Wang",
+    "Xindong Wu"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2306.08302.txt",
+   "bytes": 167059,
+   "chars": 163601,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Background",
+    "3 Roadmap & Categorization",
+    "4 KG-enhanced LLMs",
+    "5 LLM-augmented KGs",
+    "6 Synergized LLMs + KGs",
+    "7 Future Directions and Milestones",
+    "8 Conclusion",
+    "Acknowledgments",
+    "Appendix A Pros and Cons for LLMs and KGs"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2310.20158",
+   "title": "GAR-meets-RAG Paradigm for Zero-Shot Information Retrieval",
+   "authors": [
+    "Daman Arora",
+    "Anush Kini",
+    "Sayak Ray Chowdhury",
+    "Nagarajan Natarajan",
+    "Gaurav Sinha",
+    "Amit Sharma"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2310.20158.txt",
+   "bytes": 67776,
+   "chars": 67070,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Background and Notation",
+    "3 Proposed Method: GAR meets RAG",
+    "4 Evaluation Setup",
+    "5 Results",
+    "6 Related Work",
+    "7 Concluding Remarks",
+    "Appendix A Prompts",
+    "Appendix B Cost Breakdown",
+    "Appendix C Hyperparameter Tuning",
+    "Appendix D Additional Results"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2312.08976",
+   "title": "Dynamic Retrieval-Augmented Generation",
+   "authors": [
+    "Anton Shapkin",
+    "Denis Litvinov",
+    "Yaroslav Zharov",
+    "Egor Bogomolov",
+    "Timur Galimzyanov",
+    "Timofey Bryksin"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.SE",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2312.08976.txt",
+   "bytes": 44868,
+   "chars": 44426,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Dataset",
+    "4 Model",
+    "5 Experiments",
+    "6 Conclusion",
+    "Acknowledgements"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2305.02437",
+   "title": "Lift Yourself Up: Retrieval-augmented Text Generation with Self Memory",
+   "authors": [
+    "Xin Cheng",
+    "Di Luo",
+    "Xiuying Chen",
+    "Lemao Liu",
+    "Dongyan Zhao",
+    "Rui Yan"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2305.02437.txt",
+   "bytes": 64844,
+   "chars": 64248,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Methods",
+    "4 Experimental Setup",
+    "5 Experimental Results",
+    "6 Further Analysis",
+    "7 Conclusion",
+    "Limitations",
+    "Acknowledgement",
+    "Appendix A Dataset Details",
+    "Appendix B Self Memory Details",
+    "Appendix C Evaluation Details",
+    "Appendix D More results on translation tasks",
+    "Appendix E More Summarization Baselines",
+    "Appendix F Empirical analysis of latency",
+    "Appendix G Human and GPT-4 Evaluation"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2311.04177",
+   "title": "Enhancing LLM Intelligence with ARM-RAG: Auxiliary Rationale Memory for Retrieval Augmented Generation",
+   "authors": [
+    "Eric Melz"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2311.04177.txt",
+   "bytes": 30490,
+   "chars": 30268,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Prior Literature",
+    "3 Data",
+    "4 Model",
+    "5 Experiments",
+    "6 Analysis",
+    "7 Conclusion",
+    "Known Project Limitations",
+    "Authorship Statement"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2309.11206",
+   "title": "Retrieve-Rewrite-Answer: A KG-to-Text Enhanced LLMs Framework for Knowledge Graph Question Answering",
+   "authors": [
+    "Yike Wu",
+    "Nan Hu",
+    "Sheng Bi",
+    "Guilin Qi",
+    "Jie Ren",
+    "Anhuan Xie",
+    "Wei Song"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2309.11206.txt",
+   "bytes": 52636,
+   "chars": 52122,
+   "sections": [
+    "Abstract",
+    "1. Introduction",
+    "2. PRELIMINARIES",
+    "3. RELATED WORK",
+    "4. Methods",
+    "5. Experiments",
+    "6. Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2310.15484",
+   "title": "NuTrea: Neural Tree Search for Context-guided Multi-hop KGQA",
+   "authors": [
+    "Hyeong Kyu Choi",
+    "Seunghun Lee",
+    "Jaewon Chu",
+    "Hyunwoo J. Kim"
+   ],
+   "year": "2023",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2310.15484.txt",
+   "bytes": 48745,
+   "chars": 47797,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Works",
+    "3 Method",
+    "4 Experiments",
+    "5 Analysis",
+    "6 Conclusion",
+    "Acknowledgments and Disclosure of Funding"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2401.15884",
+   "title": "Corrective Retrieval Augmented Generation",
+   "authors": [
+    "Shi-Qi Yan",
+    "Jia-Chen Gu",
+    "Yun Zhu",
+    "Zhen-Hua Ling"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2401.15884.txt",
+   "bytes": 61090,
+   "chars": 60774,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Task Formulation",
+    "4 CRAG",
+    "5 Experiments",
+    "6 Conclusion & Limitation",
+    "Appendix A Task Prompts",
+    "Appendix B Experiments"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2404.16130",
+   "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+   "authors": [
+    "Darren Edge",
+    "Ha Trinh",
+    "Newman Cheng",
+    "Joshua Bradley",
+    "Alex Chao",
+    "Apurva Mody",
+    "Steven Truitt",
+    "Dasha Metropolitansky",
+    "Robert Osazuwa Ness",
+    "Jonathan Larson"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2404.16130.txt",
+   "bytes": 91651,
+   "chars": 91159,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Background",
+    "3 Methods",
+    "4 Analysis",
+    "5 Results",
+    "6 Discussion",
+    "7 Conclusion",
+    "Acknowledgements",
+    "Appendix A Entity and Relationship Extraction Approach",
+    "Appendix B Example Community Detection",
+    "Appendix C Context Window Selection",
+    "Appendix D Example Answer Comparison",
+    "Appendix E System Prompts",
+    "Appendix F Evaluation Prompts",
+    "Appendix G Statistical Analysis"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2410.05779",
+   "title": "LightRAG: Simple and Fast Retrieval-Augmented Generation",
+   "authors": [
+    "Zirui Guo",
+    "Lianghao Xia",
+    "Yanhua Yu",
+    "Tu Ao",
+    "Chao Huang"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.IR",
+    "cs.AI"
+   ],
+   "license": "CC BY-NC-SA 4.0",
+   "file": "2410.05779.txt",
+   "bytes": 62465,
+   "chars": 62094,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Retrieval-Augmented Generation",
+    "3 The LightRAG Architecture",
+    "4 Evaluation",
+    "5 Related Work",
+    "6 Conclusion",
+    "7 Appendix"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2405.14831",
+   "title": "HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models",
+   "authors": [
+    "Bernal Jim\u00e9nez Guti\u00e9rrez",
+    "Yiheng Shu",
+    "Yu Gu",
+    "Michihiro Yasunaga",
+    "Yu Su"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2405.14831.txt",
+   "bytes": 107868,
+   "chars": 106562,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 HippoRAG",
+    "3 Experimental Setup",
+    "4 Results",
+    "5 Discussions",
+    "6 Related Work",
+    "7 Conclusions & Limitations",
+    "Acknowledgments",
+    "Appendices",
+    "Appendix A HippoRAG Pipeline Example",
+    "Appendix B Dataset Comparison",
+    "Appendix C Ablation Statistics",
+    "Appendix D Intrinsic OpenIE Evaluation",
+    "Appendix E Case Study on Path-Finding Multi-Hop QA",
+    "Appendix F Error Analysis",
+    "Appendix G Cost and Efficiency Comparison",
+    "Appendix H Implementation Details & Compute Requirements",
+    "Appendix I LLM Prompts"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2401.18059",
+   "title": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+   "authors": [
+    "Parth Sarthi",
+    "Salman Abdullah",
+    "Aditi Tuli",
+    "Shubh Khanna",
+    "Anna Goldie",
+    "Christopher D. Manning"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.LG"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2401.18059.txt",
+   "bytes": 78541,
+   "chars": 77893,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Methods",
+    "4 Experiments",
+    "5 Conclusion",
+    "6 Reproducibility Statement",
+    "Appendix A Scalability and Computational Efficiency of the Tree-Building Process",
+    "Appendix B Ablation Study on Clustering Mechanism in RAPTOR",
+    "Appendix C Dataset Statistics and Compression Ratios",
+    "Appendix D Summarization Prompt",
+    "Appendix E Hallucination Analysis",
+    "Appendix F Pseudocode for Retrieval Methods",
+    "Appendix G Qualitative Analysis",
+    "Appendix H NarrativeQA Evaluation Script",
+    "Appendix I Analysis of Different Layers on RAPTOR\u2019s Performance"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2402.07630",
+   "title": "G-Retriever: Retrieval-Augmented Generation for Textual Graph Understanding and Question Answering",
+   "authors": [
+    "Xiaoxin He",
+    "Yijun Tian",
+    "Yifei Sun",
+    "Nitesh V. Chawla",
+    "Thomas Laurent",
+    "Yann LeCun",
+    "Xavier Bresson",
+    "Bryan Hooi"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2402.07630.txt",
+   "bytes": 81119,
+   "chars": 80438,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Formalization",
+    "4 Proposed GraphQA Benchmark",
+    "5 G-Retriever",
+    "6 Experiments",
+    "7 Conclusion",
+    "Acknowledgment",
+    "Appendix A Impact Statements",
+    "Appendix B Experiment",
+    "Appendix C GraphQA Benchmark",
+    "Appendix D Graph Retrieval-Augmented Generation (GraphRAG)",
+    "Appendix E Discussion on the Complexity",
+    "Appendix F Hallucination in Graph LLMs",
+    "Appendix G Demonstrations"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2409.05591",
+   "title": "MemoRAG: Boosting Long Context Processing with Global Memory-Enhanced Retrieval Augmentation",
+   "authors": [
+    "Hongjin Qian",
+    "Zheng Liu",
+    "Peitian Zhang",
+    "Kelong Mao",
+    "Defu Lian",
+    "Zhicheng Dou",
+    "Tiejun Huang"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2409.05591.txt",
+   "bytes": 75620,
+   "chars": 74682,
+   "sections": [
+    "Abstract",
+    "1. Introduction",
+    "2. Method",
+    "3. Experiment",
+    "4. Related Work",
+    "5. Conclusion",
+    "Acknowledgment",
+    "Appendix A Implementation Details",
+    "Appendix B More details of Dataset Construction",
+    "Appendix C More details of UltraDomain"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2409.13731",
+   "title": "KAG: Boosting LLMs in Professional Domains via Knowledge Augmented Generation",
+   "authors": [
+    "Lei Liang",
+    "Mengshu Sun",
+    "Zhengke Gui",
+    "Zhongshu Zhu",
+    "Zhouyu Jiang",
+    "Ling Zhong",
+    "Yuan Qu",
+    "Peilong Zhao",
+    "Zhongpu Bo",
+    "Jin Yang",
+    "Huaidong Xiong",
+    "Lin Yuan",
+    "Jun Xu",
+    "Zaoyang Wang",
+    "Zhiqiang Zhang",
+    "Wen Zhang",
+    "Huajun Chen",
+    "Wenguang Chen",
+    "Jun Zhou"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2409.13731.txt",
+   "bytes": 138481,
+   "chars": 136710,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Approach",
+    "3 Experiments",
+    "4 Applications",
+    "5 Related Works",
+    "6 Limitations",
+    "7 Conclusion and Future Work",
+    "8 Acknowledgements",
+    "Appendix A Example of KAG Solver",
+    "Appendix B Example of Logical form Reasoner"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2407.10805",
+   "title": "Think-on-Graph 2.0: Deep and Faithful Large Language Model Reasoning with Knowledge-guided Retrieval Augmented Generation",
+   "authors": [
+    "Shengjie Ma",
+    "Chengjin Xu",
+    "Xuhui Jiang",
+    "Muzhi Li",
+    "Huaren Qu",
+    "Cehao Yang",
+    "Jiaxin Mao",
+    "Jian Guo"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2407.10805.txt",
+   "bytes": 81231,
+   "chars": 80461,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Works",
+    "3 Methodology",
+    "4 Experiments",
+    "5 Conclusion",
+    "Appendix A Pseudocode",
+    "Appendix B Additional experiment analysis",
+    "Appendix C ToG-FinQA Dataset Overview",
+    "Appendix D Other Cases",
+    "Appendix E Prompts"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2408.08921",
+   "title": "Graph Retrieval-Augmented Generation: A Survey",
+   "authors": [
+    "Boci Peng",
+    "Yun Zhu",
+    "Yongchao Liu",
+    "Xiaohe Bo",
+    "Haizhou Shi",
+    "Chuntao Hong",
+    "Yan Zhang",
+    "Siliang Tang"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.IR"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2408.08921.txt",
+   "bytes": 166295,
+   "chars": 165322,
+   "sections": [
+    "Abstract",
+    "1. Introduction",
+    "2. Comparison with Related Techniques and Surveys",
+    "3. Preliminaries",
+    "4. Overview of GraphRAG",
+    "5. Graph-Based Indexing",
+    "6. Graph-Guided Retrieval",
+    "7. Graph-Enhanced Generation",
+    "8. Training",
+    "9. Applications and Evaluation",
+    "10. Future Prospects",
+    "11. Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2408.04948",
+   "title": "HybridRAG: Integrating Knowledge Graphs and Vector Retrieval Augmented Generation for Efficient Information Extraction",
+   "authors": [
+    "Bhaskarjit Sarmah",
+    "Benika Hall",
+    "Rohan Rao",
+    "Sunil Patel",
+    "Stefano Pasquali",
+    "Dhagash Mehta"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.LG",
+    "q-fin.ST",
+    "stat.AP",
+    "stat.ML"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2408.04948.txt",
+   "bytes": 51712,
+   "chars": 51543,
+   "sections": [
+    "Abstract",
+    "1. Introduction",
+    "2. Methodology",
+    "3. Data Description",
+    "4. Implementation Details",
+    "5. Results",
+    "6. Conclusion and Future Directions",
+    "7. Acknowledgement"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2411.05844",
+   "title": "LEGO-GraphRAG: Modularizing Graph-based Retrieval-Augmented Generation for Design Space Exploration",
+   "authors": [
+    "Yukun Cao",
+    "Zengyi Gao",
+    "Zhiyang Li",
+    "Xike Xie",
+    "S. Kevin Zhou",
+    "Jianliang Xu"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.DB"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2411.05844.txt",
+   "bytes": 101505,
+   "chars": 100611,
+   "sections": [
+    "Abstract",
+    "1. Introduction",
+    "2. Preliminaries",
+    "3. LEGO-GraphRAG Framework",
+    "4. Experiment",
+    "5. Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2406.11460",
+   "title": "TRACE the Evidence: Constructing Knowledge-Grounded Reasoning Chains for Retrieval-Augmented Generation",
+   "authors": [
+    "Jinyuan Fang",
+    "Zaiqiao Meng",
+    "Craig Macdonald"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2406.11460.txt",
+   "bytes": 97637,
+   "chars": 96083,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Problem Formulation",
+    "3 TRACE",
+    "4 Experiments",
+    "5 Related Work",
+    "6 Conclusion",
+    "Limitations",
+    "Appendix A Reasoning Chain Construction Algorithm and Complexity Analysis",
+    "Appendix B Prompts",
+    "Appendix C Experimental Details",
+    "Appendix D Additional Experimental Results and Analysis"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2407.12216",
+   "title": "Mindful-RAG: A Study of Points of Failure in Retrieval Augmented Generation",
+   "authors": [
+    "Garima Agrawal",
+    "Tharindu Kumarage",
+    "Zeyad Alghamdi",
+    "Huan Liu"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.IR"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2407.12216.txt",
+   "bytes": 29675,
+   "chars": 29345,
+   "sections": [
+    "Abstract",
+    "I. Introduction",
+    "II. KG-based RAG Failure Analysis",
+    "III. Mindful-RAG",
+    "IV. Experiments and Results",
+    "V. Related Work",
+    "VI. Discussion and Conclusion",
+    "Acknowledgments"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2410.22353",
+   "title": "RuleRAG: Rule-Guided Retrieval-Augmented Generation with Language Models for Question Answering",
+   "authors": [
+    "Zhongwu Chen",
+    "Chengjin Xu",
+    "Dingmin Wang",
+    "Zhen Huang",
+    "Yong Dou",
+    "Xuhui Jiang",
+    "Jian Guo"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.IR",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2410.22353.txt",
+   "bytes": 89893,
+   "chars": 89159,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Proposed Method: RuleRAG",
+    "4 Experimental Settings",
+    "5 Experimental Results",
+    "6 Rule Generalization",
+    "7 Conclusion and Future Works",
+    "Limitations",
+    "Appendix A Newly Constructed Rule-aware QA Benchmarks",
+    "Appendix B Further Analysis on Retrievers",
+    "Appendix C Further Analysis on LLMs",
+    "Appendix D Implementation Details",
+    "Appendix E The Robustness of RuleRAG",
+    "Appendix F The Choice of RuleRAG-ICL and RuleRAG-FT",
+    "Appendix G The EM performance Trend of LLAMA2_7B and LLAMA2_13B",
+    "Appendix H The Difference of RuleQA and Existing RAG Datasets",
+    "Appendix I Case Study",
+    "Appendix J Error Analysis",
+    "Appendix K Prompt Templates"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2412.05547",
+   "title": "KG-Retriever: Efficient Knowledge Indexing for Retrieval-Augmented Large Language Models",
+   "authors": [
+    "Weijie Chen",
+    "Ting Bai",
+    "Jinbo Su",
+    "Jian Luan",
+    "Wei Liu",
+    "Chuan Shi"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.IR",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2412.05547.txt",
+   "bytes": 39519,
+   "chars": 39356,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Methodology",
+    "4 Experiments",
+    "5 Conclusion",
+    "6 Limitations"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2412.18431",
+   "title": "GeAR: Graph-enhanced Agent for Retrieval-augmented Generation",
+   "authors": [
+    "Zhili Shen",
+    "Chenxin Diao",
+    "Pavlos Vougiouklis",
+    "Pascual Merita",
+    "Shriram Piramanayagam",
+    "Enting Chen",
+    "Damien Graux",
+    "Andre Melo",
+    "Ruofei Lai",
+    "Zeren Jiang",
+    "Zhongyang Li",
+    "YE QI",
+    "Yang Ren",
+    "Dandan Tu",
+    "Jeff Z. Pan"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "license": "CC BY-NC-ND 4.0",
+   "file": "2412.18431.txt",
+   "bytes": 65604,
+   "chars": 64707,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Preliminaries",
+    "4 Retrieval with Synchronised Graph Expansion",
+    "5 Multi-step Extension",
+    "6 Experimental Setup",
+    "7 Results",
+    "8 Discussion",
+    "9 Conclusion",
+    "Limitations",
+    "Appendix A Hybrid Retrieval Strategy",
+    "Appendix B Dataset Choices and Statistics",
+    "Appendix C More Implementation Details",
+    "Appendix D Compatibility with Open-weight Models",
+    "Appendix E Correlation between Question Hops and Agent Iterations",
+    "Appendix F Qualitative Analysis",
+    "Appendix G Increasing Number of Agent Iterations",
+    "Appendix H Comparison of Triple Extraction Prompting Strategies",
+    "Appendix I Prompts"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2412.18644",
+   "title": "DynaGRAG | Exploring the Topology of Information for Advancing Language Understanding and Generation in Graph Retrieval-Augmented Generation",
+   "authors": [
+    "Karishma Thakrar"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.LG"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2412.18644.txt",
+   "bytes": 56201,
+   "chars": 55931,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Methodology",
+    "4 Experiments",
+    "5 Results",
+    "6 Discussion",
+    "7 Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2501.00309",
+   "title": "Retrieval-Augmented Generation with Graphs (GraphRAG)",
+   "authors": [
+    "Haoyu Han",
+    "Yu Wang",
+    "Harry Shomer",
+    "Kai Guo",
+    "Jiayuan Ding",
+    "Yongjia Lei",
+    "Mahantesh Halappanavar",
+    "Ryan A. Rossi",
+    "Subhabrata Mukherjee",
+    "Xianfeng Tang",
+    "Qi He",
+    "Zhigang Hua",
+    "Bo Long",
+    "Tong Zhao",
+    "Neil Shah",
+    "Amin Javari",
+    "Yinglong Xia",
+    "Jiliang Tang"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.IR",
+    "cs.CL",
+    "cs.LG"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2501.00309.txt",
+   "bytes": 370603,
+   "chars": 368740,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 A Holistic Framework of GraphRAG",
+    "3 Knowledge Graph",
+    "4 Document Graph",
+    "5 Scientific Graph",
+    "6 Social Graph",
+    "7 Planning and Reasoning Graph",
+    "8 Tabular Graph",
+    "9 Other Domains",
+    "10 Challenges and Future Work",
+    "11 Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2412.17031",
+   "title": "A Reality Check on Context Utilisation for Retrieval-Augmented Generation",
+   "authors": [
+    "Lovisa Hagstr\u00f6m",
+    "Sara Vera Marjanovi\u0107",
+    "Haeun Yu",
+    "Arnav Arora",
+    "Christina Lioma",
+    "Maria Maistro",
+    "Pepa Atanasova",
+    "Isabelle Augenstein"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2412.17031.txt",
+   "bytes": 135654,
+   "chars": 133096,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 DRUID",
+    "4 Context Characteristics",
+    "5 Context Utilisation",
+    "6 Conclusion",
+    "7 Limitations",
+    "8 Ethical Considerations",
+    "Acknowledgements",
+    "Appendix A Computational resources",
+    "Appendix B Use of AI assistants",
+    "Appendix C DRUID",
+    "Appendix D Dataset creation",
+    "Appendix E Additional dataset details",
+    "Appendix F Attention manipulation results on CounterFact after Reformatting",
+    "Appendix G Jaccard similarity to proxy claim-evidence similarity",
+    "Appendix H Cohere: Refers to external source",
+    "Appendix I Context characteristics",
+    "Appendix J Prompts",
+    "Appendix K Additional context usage results",
+    "Appendix L Dependence on context characteristics results",
+    "Appendix M Annotation"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2412.17032",
+   "title": "MINTQA: A Multi-Hop Question Answering Benchmark for Evaluating LLMs on New and Tail Knowledge",
+   "authors": [
+    "Jie He",
+    "Nan Hu",
+    "Wanqiu Long",
+    "Jiaoyan Chen",
+    "Jeff Z. Pan"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "CC BY-NC-SA 4.0",
+   "file": "2412.17032.txt",
+   "bytes": 117459,
+   "chars": 116770,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Benchmark Construction",
+    "4 Experimental Setup",
+    "5 LLMs\u2019 Performance on MINTQA with Parametric Knowledge",
+    "6 Evaluating LLMs\u2019 Decision-Making Capabilities in Multi-hop QA",
+    "7 Effectiveness of Direct Retrieval for Multi-hop QA",
+    "8 Effectiveness of Sub-Question Generation for Multi-hop QA",
+    "9 Enhancing Multi-hop QA through Integrating Decomposition and Retrieval",
+    "10 Conclusion",
+    "Limitation",
+    "Appendix A Data Analysis",
+    "Appendix B Human Sampling Check",
+    "Appendix C Details of Benchmark",
+    "Appendix D Comparison with Existing Benchmarks",
+    "Appendix E Qualitative Analysis",
+    "Appendix F Additional Experimental Details",
+    "Appendix G Additional Experiments and Result Analysis"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2412.15272",
+   "title": "SimGRAG: Leveraging Similar Subgraphs for Knowledge Graphs Driven Retrieval-Augmented Generation",
+   "authors": [
+    "Yuzheng Cai",
+    "Zhenyue Guo",
+    "Yiwen Pei",
+    "Wanrui Bian",
+    "Weiguo Zheng"
+   ],
+   "year": "2024",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "license": "CC BY-NC-SA 4.0",
+   "file": "2412.15272.txt",
+   "bytes": 63435,
+   "chars": 62083,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Preliminaries",
+    "4 The SimGRAG Approach",
+    "5 Semantic Guided Subgraph Retrieval",
+    "6 Experiments",
+    "7 Conclusion",
+    "8 Limitations",
+    "Appendix A Details of Tasks and Datasets",
+    "Appendix B Prompts",
+    "Appendix C Implementations for Approaches",
+    "Appendix D Detailed Error Analysis",
+    "Appendix E Parameters for Grid Search"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2509.21710",
+   "title": "Think-on-Graph 3.0: Efficient and Adaptive LLM Reasoning on Heterogeneous Graphs via Multi-Agent Dual-Evolving Context Retrieval",
+   "authors": [
+    "Xiaojun Wu",
+    "Cehao Yang",
+    "Xueyuan Lin",
+    "Chengjin Xu",
+    "Xuhui Jiang",
+    "Yuanliang Sun",
+    "Hui Xiong",
+    "Jia Li",
+    "Jian Guo"
+   ],
+   "year": "2025",
+   "categories": [
+    "cs.CL"
+   ],
+   "license": "CC BY-SA 4.0",
+   "file": "2509.21710.txt",
+   "bytes": 75057,
+   "chars": 74334,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Methodology",
+    "4 Experiment",
+    "5 Conclusion",
+    "6 Limitation and Future Directions",
+    "Appendices",
+    "Appendix A Implementation Details",
+    "Appendix B ToG-3 Algorithms",
+    "Appendix C Dataset Detail",
+    "Appendix D Baselines",
+    "Appendix E Metrics",
+    "Appendix F More Experiment Results and Details",
+    "Appendix G Case Study for ToG-3",
+    "Appendix H Graph Visualization Examples",
+    "Appendix I Theoretical Support: Implicit Dynamics of In-Context Learning",
+    "Appendix J Prompt Templates"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2506.02404",
+   "title": "GraphRAG-Bench: Challenging Domain-Specific Reasoning for Evaluating Graph Retrieval-Augmented Generation",
+   "authors": [
+    "Yilin Xiao",
+    "Junnan Dong",
+    "Chuang Zhou",
+    "Su Dong",
+    "Qian-wen Zhang",
+    "Di Yin",
+    "Xing Sun",
+    "Xiao Huang"
+   ],
+   "year": "2025",
+   "categories": [
+    "cs.CL",
+    "cs.AI"
+   ],
+   "license": "arXiv non-exclusive-distrib 1.0",
+   "file": "2506.02404.txt",
+   "bytes": 43969,
+   "chars": 43443,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 GraphRAG-Bench: Challenging Reasoning Benchmark for GraphRAG",
+    "4 Experiments",
+    "5 Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2501.13958",
+   "title": "A Survey of Graph Retrieval-Augmented Generation for Customized Large Language Models",
+   "authors": [
+    "Qinggang Zhang",
+    "Shengyuan Chen",
+    "Yuanchen Bei",
+    "Zheng Yuan",
+    "Huachi Zhou",
+    "Zijin Hong",
+    "Hao Chen",
+    "Yilin Xiao",
+    "Chuang Zhou",
+    "Junnan Dong",
+    "Yi Chang",
+    "Xiao Huang"
+   ],
+   "year": "2025",
+   "categories": [
+    "cs.CL",
+    "cs.AI",
+    "cs.IR"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2501.13958.txt",
+   "bytes": 178894,
+   "chars": 175954,
+   "sections": [
+    "Abstract",
+    "I. Introduction",
+    "II. Overview",
+    "III. What is GraphRAG",
+    "IV. Knowledge Organization",
+    "V. Knowledge Retrieval",
+    "VI. Knowledge Integration",
+    "VII. Limitations and Future Opportunities",
+    "VIII. Open-source Projects and Applications",
+    "IX. Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2501.14300",
+   "title": "Fast Think-on-Graph: Wider, Deeper and Faster Reasoning of Large Language Model on Knowledge Graph",
+   "authors": [
+    "Xujian Liang",
+    "Zhaoquan Gu"
+   ],
+   "year": "2025",
+   "categories": [
+    "cs.AI",
+    "cs.CL",
+    "cs.LG",
+    "cs.SI"
+   ],
+   "license": "CC BY-NC-ND 4.0",
+   "file": "2501.14300.txt",
+   "bytes": 56374,
+   "chars": 55714,
+   "sections": [
+    "Abstract",
+    "Introduction",
+    "Related Work",
+    "The Method",
+    "Experiments",
+    "Conclusion",
+    "Acknowledgments",
+    "Appendix A Appendix"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2502.11371",
+   "title": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+   "authors": [
+    "Haoyu Han",
+    "Li Ma",
+    "Yu Wang",
+    "Harry Shomer",
+    "Yongjia Lei",
+    "Zhisheng Qi",
+    "Kai Guo",
+    "Zhigang Hua",
+    "Bo Long",
+    "Hui Liu",
+    "Charu C. Aggarwal",
+    "Jiliang Tang"
+   ],
+   "year": "2025",
+   "categories": [
+    "cs.IR"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2502.11371.txt",
+   "bytes": 57261,
+   "chars": 57036,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Works",
+    "3 Evaluation Methodology",
+    "4 Question Answering",
+    "5 Query-Based Summarization",
+    "6 Conclusion",
+    "Limitations",
+    "Appendix A Appendix"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2502.01113",
+   "title": "GFM-RAG: Graph Foundation Model for Retrieval Augmented Generation",
+   "authors": [
+    "Linhao Luo",
+    "Zicheng Zhao",
+    "Gholamreza Haffari",
+    "Dinh Phung",
+    "Chen Gong",
+    "Shirui Pan"
+   ],
+   "year": "2025",
+   "categories": [
+    "cs.IR",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "license": "CC BY-NC-ND 4.0",
+   "file": "2502.01113.txt",
+   "bytes": 62336,
+   "chars": 61452,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Approach",
+    "4 Experiment",
+    "5 Conclusion",
+    "Impact Statement"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2503.06474",
+   "title": "ROGRAG: A Robustly Optimized GraphRAG Framework",
+   "authors": [
+    "Zhefan Wang",
+    "Huanjun Kong",
+    "Jie Ying",
+    "Wanli Ouyang",
+    "Nanqing Dong"
+   ],
+   "year": "2025",
+   "categories": [
+    "cs.IR",
+    "cs.AI",
+    "cs.CL"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2503.06474.txt",
+   "bytes": 36715,
+   "chars": 36447,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Methodology",
+    "4 Experiment",
+    "5 Indexing Analysis",
+    "6 Retrieval & Generation Analysis",
+    "7 Conclusion",
+    "Limitations",
+    "Acknowledgments",
+    "Appendix A Additional Details on Methodology",
+    "Appendix B Detailed Experimental Setup",
+    "Appendix C Additional Discussion on Experiments",
+    "Appendix D Application"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  },
+  {
+   "id": "2501.15378",
+   "title": "How to Mitigate Information Loss in Knowledge Graphs for GraphRAG: Leveraging Triple Context Restoration and Query-Driven Feedback",
+   "authors": [
+    "Manzong Huang",
+    "Chenyang Bu",
+    "Yi He",
+    "Xindong Wu"
+   ],
+   "year": "2025",
+   "categories": [
+    "cs.AI",
+    "cs.IR"
+   ],
+   "license": "CC BY 4.0",
+   "file": "2501.15378.txt",
+   "bytes": 45354,
+   "chars": 44991,
+   "sections": [
+    "Abstract",
+    "1 Introduction",
+    "2 Related Work",
+    "3 Proposed Method",
+    "4 Experiments",
+    "5 Conclusion"
+   ],
+   "source": "ar5iv",
+   "foundation": false
+  }
+ ],
+ "dropped": []
+}
