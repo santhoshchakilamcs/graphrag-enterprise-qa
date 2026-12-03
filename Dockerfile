@@ -23,4 +23,6 @@ USER appuser
 # (measured with docker stats). It runs under a 512 MB limit; 1 GB leaves headroom.
 ENV PORT=8000
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+# `exec` makes uvicorn PID 1 so it receives SIGINT/SIGTERM: without it, sh
+# stays PID 1, ignores Ctrl+C, and `docker stop` waits 10 s before killing.
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
