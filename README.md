@@ -1,16 +1,62 @@
 # GraphRAG Enterprise QA
 
-GraphRAG 
-question answering over ERP-style business data: build a knowledge graph from sales tables, answer business questions by traversing the graph, and compare against two retrieval baselines (TF-IDF and dense embeddings).
+GraphRAG question answering in two modes, each compared honestly against retrieval baselines:
 
-Two modes: rule-based by default (no model download — questions are
-parsed with rules, answers are extractive values from the graph), and
-an opt-in LLM mode (`--llm`) where Qwen2.5-0.5B-Instruct routes each
-question to an intent + entities and composes the final answer in
-natural language from the graph evidence. The scored answer is always
-the extractive graph value, never the generated sentence.
+- **Tables mode:** answers business questions over ERP-style sales data (Northwind) by building a knowledge graph from the tables and traversing it. Totals, counts and rankings are computed over the whole dataset instead of a retrieved sample.
+- **Documents mode:** answers factual questions over 60 Wikipedia country articles. TF-IDF retrieval is reranked by an entity graph, the answer is extracted from the text, and every answer cites the passage it came from.
 
-## Data
+Both modes are rule-based by default (no model download, extractive answers, "I don't know" instead of a guess). Opt-in LLM modes run small instruction models on CPU. A FastAPI website lets you ask either mode and see the evidence and the subgraph behind each answer.
+
+| Mode | GraphRAG (rule-based) | Best LLM mode | Retrieval baseline |
+|---|---|---|---|
+| Tables (20 business questions) | **20/20** | 18/20 (Qwen2.5-0.5B) | 5/20 (TF-IDF), 4/20 (embeddings) |
+| Documents (20 factoid questions) | **20/20** exact, **20/20** citations | 17/20 exact, 18/20 citations (Qwen2.5-1.5B) | 6/20 (TF-IDF only) |
+
+Both are closed question sets; see [Honest limits](#honest-limits).
+
+## Try it
+
+Run the website from the published image (amd64 and arm64):
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/santhoshchakilamcs/graphrag-enterprise-qa:latest
+```
+
+Or build and run it from this repo:
+
+```bash
+docker build -t graphrag-qa .
+docker run --rm -p 8000:8000 graphrag-qa
+```
+
+Or run it without Docker:
+
+```bash
+python3 -m venv app/.venv && source app/.venv/bin/activate
+pip install -r app/requirements.txt
+python -m uvicorn app.main:app --port 8000
+```
+
+Then open http://localhost:8000. The container uses about 390 MB of memory with both modes loaded.
+
+## Website
+
+`app/` is a FastAPI + Jinja2 site over the real rule-based systems. Every answer is computed live.
+
+| Page | What it does |
+|---|---|
+| `/` | Overview of both modes, headline results, honest limits |
+| `/ask` | **Tables mode.** Ask a business question; see the answer, parsed intent and entities, evidence, latency, and the subgraph the answer was computed from |
+| `/documents` | **Documents mode.** Ask about a country's capital, largest city, population, language, currency or area; see the extracted answer, the three ranked evidence passages (cited one outlined, answer highlighted) and the Article → Passage → Entity graph |
+| `/explore` | Search any customer, product, supplier, employee, category or shipper and click through its neighbors |
+| `/benchmark` | Both evals, question by question, ground truth vs every system |
+| `/docs` | Interactive API docs (`/api/ask`, `/api/documents/ask`, `/api/search`, `/api/entity/…` and more) |
+
+Details: [app/README.md](app/README.md).
+
+## Tables mode (Northwind)
+
+### Data
 
 Northwind Traders sample data — the classic ERP-style dataset:
 customers, orders, order details, products, suppliers, employees,
@@ -24,7 +70,7 @@ about SAP data. It is used because its schema looks like ERP data
 (orders, products, suppliers, employees) and it is small enough to
 run anywhere.
 
-## What is built
+### What is built
 
 **Knowledge graph** (`src/graphrag_enterprise_qa/graph_build.py`):
 a NetworkX `MultiDiGraph` with 1,047 nodes and 4,799 edges.
@@ -81,63 +127,7 @@ is computed from the CSVs with pandas at run time — never hard-coded,
 never read from either system. Money is compared to the cent, counts
 exactly, lists as sets.
 
-## How to run
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-On a CPU-only machine, install torch from the CPU index first
-(the default wheel is CUDA and much larger):
-
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-```
-
-```bash
-python run_eval.py                      # fast path: rule-based + TF-IDF only
-python run_eval.py --embedding          # + dense embedding baseline
-python run_eval.py --llm --embedding    # + LLM mode; the reported numbers
-python make_visuals.py                  # regenerate the SVG charts + HTML report in results/
-python verify_results.py                # re-runs the fast path + embedding, checks results.json + README + visuals
-python verify_results.py --llm          # also re-runs the LLM mode
-python -m pytest tests/ -q              # unit tests (mocked models); integration tests need cached models
-```
-
-`--llm` downloads Qwen2.5-0.5B-Instruct (~1GB, once) into the
-Hugging Face cache; `--embedding` downloads all-MiniLM-L6-v2
-(~90MB, once). Nothing is stored in the repo. LLM mode takes several
-minutes on CPU (40 generations over 20 questions). Enable it with
-`GRAPHRAG_USE_LLM=1` in code, or `--llm` on the command line.
-
-Try a single question:
-
-```bash
-python -c "
-import sys; sys.path.insert(0, 'src')
-from graphrag_enterprise_qa.graph_build import build_graph
-from graphrag_enterprise_qa.qa import answer_question
-g, idx = build_graph()
-print(answer_question('Which employee handled the most orders in 1997?', g, idx)[0])
-"
-```
-
-## Website
-
-`app/` is a FastAPI website for both rule-based modes. Ask the Northwind tables or the Wikipedia documents and see the answer, the evidence or cited passage, and the subgraph behind it. You can also browse any entity's neighborhood or compare every system question by question.
-
-```bash
-python3 -m venv app/.venv && source app/.venv/bin/activate
-pip install -r app/requirements.txt
-python -m uvicorn app.main:app --port 8000      # or: docker build -t graphrag-qa . && docker run -p 8000:8000 graphrag-qa
-```
-
-Pages: `/` overview, `/ask` (tables), `/documents`, `/explore`, `/benchmark`, `/docs` (API). See [app/README.md](app/README.md).
-
-## Results
+### Results
 
 Measured by `python run_eval.py --llm --embedding` on 20 questions.
 Every number below comes from a run of the code — see `results.json`
@@ -212,53 +202,156 @@ outside the covered intents returns "I don't know". The 100% says
 the graph traversal is correct for these question shapes; it does
 not say the system understands arbitrary business questions.
 
+## Documents mode (Wikipedia)
+
+Full write-up, including every LLM miss explained: [docs_mode.md](docs_mode.md).
+
+### Corpus
+
+60 Wikipedia country articles as plain-text extracts from the MediaWiki API, retrieved 2026-12-02 and committed in `data_docs/` (4.8 MB, with a `corpus.json` manifest). Text is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The committed copy is the exact text the eval ran on; `python fetch_corpus.py` re-downloads it, but articles change over time, so a fresh download may not reproduce the results.
+
+### How it works
+
+- **Ingestion** (`docs_ingest.py`): ~900-character sentence-aware chunks with overlap (7,225 chunks), rule-based entity extraction (capitalised names and years), and a `Document → CONTAINS → Chunk → MENTIONS → Entity` graph with 41,343 nodes and 123,870 edges.
+- **Retrieval** (`docs_qa.py`): TF-IDF over chunks, then a graph rerank that prefers chunks from the article named in the question, chunks one entity-hop away, and the article's lead section.
+- **Answering:** intent-specific regexes over the ranked chunks. The answer is the extracted value and the citation is the chunk it came from. No match means "I don't know" with no citation.
+- **LLM modes** (`docs_llm.py`): the model reads the same top-3 passages and returns an answer plus a source. Its own answer is scored.
+
+### Results
+
+Scored two ways: the exact answer, and whether the cited passage actually contains it. Measured by `python run_docs_eval.py --llm`; full output in `results_docs.json`.
+
+| Mode | Exact answer | Citation |
+|---|---|---|
+| Rule-based (TF-IDF + entity graph) | 20/20 | 20/20 |
+| TF-IDF only (no graph rerank) | 6/20 | 6/20 |
+| LLM Qwen2.5-0.5B-Instruct | 8/20 | 4/20 |
+| LLM Qwen2.5-1.5B-Instruct | 17/20 | 18/20 |
+| LLM SmolLM2-1.7B-Instruct | 16/20 | 19/20 |
+
+The graph stage does the work: the same regexes over TF-IDF's top passage get 6/20. The 0.5B model mostly fails on format: it answers with the country name and rarely cites in a parseable form. The 1.5B and 1.7B models are a different class. Qwen2.5-1.5B's misses are one older population figure from the article and two right answers with an ISO code attached ("dinar (DZD)"), which the strict scorer counts as wrong. SmolLM2-1.7B's are genuine value errors: Brazil's former capital, two older population estimates, and "DZD" instead of "dinar".
+
+## How to run the evals
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+On a CPU-only machine, install torch from the CPU index first
+(the default wheel is CUDA and much larger):
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+
+Tables mode:
+
+```bash
+python run_eval.py                      # fast path: rule-based + TF-IDF only
+python run_eval.py --embedding          # + dense embedding baseline
+python run_eval.py --llm --embedding    # + LLM mode; the reported numbers
+python make_visuals.py                  # regenerate the SVG charts + HTML report in results/
+python verify_results.py                # re-runs the fast path + embedding, checks results.json + README + visuals
+python verify_results.py --llm          # also re-runs the LLM mode
+```
+
+Documents mode:
+
+```bash
+python run_docs_eval.py                 # fast path: rule-based + TF-IDF only
+python run_docs_eval.py --llm           # + the three LLM modes; the reported numbers
+python run_docs_eval.py --llm-only 1.5b # one model only (0.5b, 1.5b, smollm2)
+```
+
+Tests:
+
+```bash
+python -m pytest tests/ -q              # unit + website tests (mocked models); integration tests need cached models
+```
+
+`--llm` in tables mode downloads Qwen2.5-0.5B-Instruct (~1GB, once) into the
+Hugging Face cache; `--embedding` downloads all-MiniLM-L6-v2
+(~90MB, once). Documents-mode `--llm` downloads the 0.5B model (~1 GB) and the 1.5B and 1.7B models (~3 GB each). Nothing is stored in the repo. LLM modes take several
+minutes on CPU. Enable tables LLM mode with
+`GRAPHRAG_USE_LLM=1` in code, or `--llm` on the command line.
+
+Try a single question:
+
+```bash
+python -c "
+import sys; sys.path.insert(0, 'src')
+from graphrag_enterprise_qa.graph_build import build_graph
+from graphrag_enterprise_qa.qa import answer_question
+g, idx = build_graph()
+print(answer_question('Which employee handled the most orders in 1997?', g, idx)[0])
+"
+```
+
 ## Honest limits
 
 - **In-memory NetworkX only.** There is no Neo4j server, no
-  persistent graph store, and no Cypher. The graph is rebuilt from
-  the CSVs on every run. It fits this dataset (1,047 nodes); it
-  would not fit a production ERP database.
-- **Rule-based parsing by default, small LLM in LLM mode.** Intent
+  persistent graph store, no vector database and no Cypher. Both graphs are rebuilt
+  on every start. They fit these datasets (1,047 and 41,343 nodes); they
+  would not fit a production ERP database or document store.
+- **Closed question sets.** Tables mode covers the intents its parser
+  supports; documents mode covers six fact types (capital, largest city,
+  population, language, currency, area). Anything else returns
+  "I don't know". The 20/20 scores say the pipelines are correct for these
+  question shapes, not that they understand arbitrary questions.
+- **Rule-based parsing and extraction by default, small LLMs in LLM modes.** Intent
   comes from keyword rules and entity names matched against the
-  graph. In LLM mode a 0.5B instruction-tuned model routes the
-  question; it is the smallest usable model and it can mis-route —
-  the eval reports how often it fell back to the rules. Paraphrases
-  outside the covered intents are not understood in either mode.
-- **The LLM composes, it does not compute.** In LLM mode the model
+  graph. Documents-mode entity extraction is capitalised names and years only,
+  so it misses paraphrase and coreference. The LLMs are 0.5B–1.7B models on CPU
+  and can mis-route or mis-extract; the evals report how often.
+- **The tables LLM composes, it does not compute.** In tables LLM mode the model
   writes the final sentence, but the scored value always comes from
   graph traversal. The eval reports how many composed sentences
   actually state the value.
-- **Small sample dataset.** Northwind has 830 orders and 77 products.
-  Nothing about scale, latency at production size, or real ERP data
-  quality is demonstrated.
+- **Small data.** Northwind has 830 orders and 77 products; the document corpus is
+  60 articles. Nothing about scale, latency at production size, or real ERP
+  data quality is demonstrated.
 - **Retrieval baselines are simple by design.** Top-50 TF-IDF and
   top-50 dense embeddings over flattened rows; a stronger baseline
   (larger k, hybrid retrieval, SQL generation) would score higher.
-  The comparison shows the graph's advantage on aggregation, not a
+  The comparison shows the graph's advantage on aggregation and reranking, not a
   ceiling for retrieval.
-- **Closed question set.** The 20 questions cover the intents the
-  parser supports. A question outside them returns "I don't know".
 
 ## Project layout
 
 ```
 graphrag-enterprise-qa/
 ├── README.md
-├── requirements.txt
-├── run_eval.py            # run the eval, write results.json [--llm] [--embedding]
-├── verify_results.py      # re-run the eval, check results.json + README + visuals [--llm]
+├── docs_mode.md           # documents mode: design, results, every LLM miss explained
+├── requirements.txt       # eval dependencies (includes torch + transformers for LLM modes)
+├── Dockerfile             # the website image (rule-based modes, no model downloads)
+├── run_eval.py            # tables eval -> results.json [--llm] [--embedding]
+├── run_docs_eval.py       # documents eval -> results_docs.json [--llm] [--llm-only ...]
+├── verify_results.py      # re-run the tables eval, check results.json + README + visuals [--llm]
 ├── make_visuals.py        # regenerate results/*.svg + results/report.html from results.json
-├── results.json           # measured results (generated by run_eval.py --llm --embedding)
-├── results/               # accuracy_comparison.svg, per_question_correctness.svg, report.html (text only)
+├── fetch_corpus.py        # re-download the Wikipedia corpus into data_docs/
+├── merge_docs_results.py  # merge per-model documents results into results_docs.json
+├── results.json           # tables results (run_eval.py --llm --embedding)
+├── results_docs*.json     # documents results (merged + per model)
+├── results/               # accuracy_comparison.svg, per_question_correctness.svg, report.html
 ├── data/                  # Northwind CSVs (8 tables, 220 KB)
+├── data_docs/             # 60 Wikipedia articles + corpus.json (4.8 MB, CC BY-SA 4.0)
+├── app/                   # FastAPI website: main.py, graph_view.py, templates/, static/
 ├── src/graphrag_enterprise_qa/
 │   ├── data.py            # CSV loading + name indexes
 │   ├── graph_build.py     # CSVs -> NetworkX MultiDiGraph
-│   ├── qa.py              # GraphRAG: parse + traverse + answer (rule-based)
-│   ├── llm.py             # LLM mode: Qwen2.5-0.5B-Instruct routing + composing
+│   ├── qa.py              # tables GraphRAG: parse + traverse + answer (rule-based)
+│   ├── llm.py             # tables LLM mode: Qwen2.5-0.5B-Instruct routing + composing
 │   ├── baseline.py        # TF-IDF retrieval baseline
 │   ├── embedding_baseline.py  # dense embedding retrieval baseline
 │   ├── eval.py            # pandas ground truth + scoring
-│   └── questions.json     # the 20 eval questions
+│   ├── questions.json     # the 20 tables questions
+│   ├── docs_ingest.py     # documents: chunking, entity extraction, graph, TF-IDF
+│   ├── docs_qa.py         # documents: two-stage retrieval + extraction + citation
+│   ├── docs_llm.py        # documents LLM modes
+│   ├── docs_eval.py       # documents scoring (exact + citation)
+│   └── questions_docs.json  # the 20 documents questions
 └── tests/                 # pytest tests (mocked models; integration tests need cached models)
 ```
