@@ -14,11 +14,13 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
 API = "https://en.wikipedia.org/w/api.php"
 UA = "graphrag-docs-mode/1.0 (research project; python urllib)"
+MAX_RETRIES = 6
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data_docs")
 
 COUNTRIES = [
@@ -54,8 +56,20 @@ def fetch_batch(titles: list[str]) -> dict[str, str]:
     }
     url = API + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.load(resp)
+    # Wikipedia rate-limits bursts with HTTP 429; back off and retry
+    # (honouring Retry-After) instead of failing partway through.
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                data = json.load(resp)
+            break
+        except urllib.error.HTTPError as err:
+            if err.code not in (429, 503) or attempt == MAX_RETRIES:
+                raise
+            retry_after = err.headers.get("Retry-After", "")
+            wait = int(retry_after) if retry_after.isdigit() else 5 * 2 ** attempt
+            print(f"  HTTP {err.code}, retrying in {wait}s...", end=" ", flush=True)
+            time.sleep(wait)
     out = {}
     for page in data["query"]["pages"]:
         if "missing" in page:
